@@ -1,0 +1,383 @@
+ .editorconfig                                      |   18 [32m+[m
+ .env.example                                       |   65 [32m+[m
+ .gitattributes                                     |   11 [32m+[m
+ .gitignore                                         |   24 [32m+[m
+ README.md                                          |   59 [32m+[m
+ app/Console/Commands/ExpireStockReservations.php   |   90 [32m+[m
+ app/Console/Commands/GenerateReportsCommand.php    |  175 [32m+[m
+ .../Commands/ProcessScheduledReportsCommand.php    |  129 [32m+[m
+ app/Console/Commands/SyncInventoryCommand.php      |  169 [32m+[m
+ app/Enums/InventoryMovementType.php                |    0
+ app/Enums/JournalEntryStatus.php                   |    0
+ app/Enums/OrderStatus.php                          |    0
+ app/Enums/PaymentStatus.php                        |    0
+ app/Enums/PurchaseOrderStatus.php                  |    0
+ app/Enums/UserStatus.php                           |    0
+ app/Events/InventoryUpdated.php                    |    0
+ app/Events/OrderCompleted.php                      |    0
+ app/Events/OrderCreated.php                        |    0
+ app/Events/PaymentReceived.php                     |    0
+ app/Exceptions/BusinessException.php               |    0
+ app/Exceptions/InsufficientStockException.php      |    0
+ app/Exceptions/InvalidJournalEntryException.php    |    0
+ .../UnauthorizedBranchAccessException.php          |    0
+ app/Helpers/DateHelper.php                         |    0
+ app/Helpers/ResponseHelper.php                     |    0
+ app/Http/Controllers/Api/V1/AI/AIController.php    |    0
+ .../Controllers/Api/V1/AI/AnomalyController.php    |    0
+ .../Controllers/Api/V1/AI/ForecastController.php   |    0
+ .../Api/V1/AI/RecommendationController.php         |    0
+ .../Api/V1/Accounting/AccountController.php        |    0
+ .../Api/V1/Accounting/BudgetController.php         |    0
+ .../Api/V1/Accounting/ExpenseController.php        |    0
+ .../V1/Accounting/FinancialPeriodController.php    |    0
+ .../V1/Accounting/FinancialReportController.php    |    0
+ .../Api/V1/Accounting/FiscalYearController.php     |    0
+ .../Api/V1/Accounting/JournalEntryController.php   |    0
+ .../Api/V1/Accounting/RevenueController.php        |    0
+ .../Api/V1/Asset/AssetCategoryController.php       |    0
+ .../Controllers/Api/V1/Asset/AssetController.php   |    0
+ .../Api/V1/Asset/AssetDepreciationController.php   |    0
+ .../Controllers/Api/V1/Auth/AuthController.php     |    0
+ .../Controllers/Api/V1/Auth/LoginController.php    |    0
+ .../Controllers/Api/V1/Auth/LogoutController.php   |    0
+ .../Controllers/Api/V1/Auth/PasswordController.php |    0
+ .../Controllers/Api/V1/Branch/BranchController.php |    0
+ .../Api/V1/Branch/BranchSettingsController.php     |    0
+ .../Api/V1/Company/CompanyController.php           |    0
+ .../Api/V1/Company/CompanySettingsController.php   |    0
+ .../Api/V1/Customer/CustomerAddressController.php  |    0
+ .../Api/V1/Customer/CustomerController.php         |    0
+ .../Api/V1/Customer/CustomerFeedbackController.php |    0
+ .../Api/V1/Customer/LoyaltyController.php          |    0
+ .../Api/V1/Dashboard/DashboardController.php       |    0
+ .../V1/Dashboard/DashboardStatisticsController.php |    0
+ .../Api/V1/Delivery/DeliveryController.php         |    0
+ .../V1/Delivery/DeliveryPersonnelController.php    |    0
+ .../Controllers/Api/V1/HR/AttendanceController.php |    0
+ .../Controllers/Api/V1/HR/DepartmentController.php |    0
+ .../Controllers/Api/V1/HR/EmployeeController.php   |    0
+ app/Http/Controllers/Api/V1/HR/LeaveController.php |    0
+ .../Controllers/Api/V1/HR/PayrollController.php    |    0
+ .../Api/V1/HR/PerformanceController.php            |    0
+ .../Api/V1/HR/RecruitmentController.php            |    0
+ .../Api/V1/Inventory/IngredientController.php      |    0
+ .../Api/V1/Inventory/InventoryController.php       |    0
+ .../Inventory/InventoryTransactionController.php   |    0
+ .../Api/V1/Inventory/ReorderController.php         |    0
+ .../Api/V1/Inventory/StockAdjustmentController.php |    0
+ .../Api/V1/Inventory/StockTransferController.php   |    0
+ .../Api/V1/Inventory/StocktakeController.php       |    0
+ .../Api/V1/Inventory/WarehouseController.php       |    0
+ .../Api/V1/Maintenance/MaintenanceController.php   |    0
+ .../Api/V1/Marketing/CampaignController.php        |    0
+ .../Api/V1/Marketing/NotificationController.php    |    0
+ .../Api/V1/Marketing/ScheduledReportController.php |    0
+ .../Controllers/Api/V1/POS/CafeTableController.php |    0
+ .../Api/V1/POS/CashRegisterController.php          |    0
+ app/Http/Controllers/Api/V1/POS/POSController.php  |    0
+ .../Api/V1/POS/POSSessionController.php            |    0
+ .../Api/V1/Product/ProductAddonController.php      |    0
+ .../Api/V1/Product/ProductCategoryController.php   |    0
+ .../Api/V1/Product/ProductController.php           |    0
+ .../Api/V1/Product/ProductModifierController.php   |    0
+ .../Api/V1/Product/ProductPriceController.php      |    0
+ .../Api/V1/Product/ProductVariantController.php    |    0
+ .../Api/V1/Purchasing/GoodsReceiptController.php   |    0
+ .../Api/V1/Purchasing/PurchaseOrderController.php  |    0
+ .../V1/Purchasing/PurchaseRequestController.php    |    0
+ .../Api/V1/Purchasing/PurchaseReturnController.php |    0
+ .../Api/V1/Recipe/ProductionController.php         |    0
+ .../Controllers/Api/V1/Recipe/RecipeController.php |    0
+ .../Controllers/Api/V1/Report/ReportController.php |    0
+ .../Api/V1/Report/ReportExportController.php       |    0
+ .../Controllers/Api/V1/Sales/CouponController.php  |    0
+ .../Api/V1/Sales/DiscountController.php            |    0
+ .../Controllers/Api/V1/Sales/OrderController.php   |    0
+ .../Api/V1/Sales/OrderItemController.php           |    0
+ .../Controllers/Api/V1/Sales/PaymentController.php |    0
+ .../Controllers/Api/V1/Sales/RefundController.php  |    0
+ .../Api/V1/Supplier/SupplierContractController.php |    0
+ .../Api/V1/Supplier/SupplierController.php         |    0
+ .../Api/V1/Supplier/SupplierProductController.php  |    0
+ .../Api/V1/System/ActivityLogController.php        |    0
+ .../Api/V1/System/AuditLogController.php           |    0
+ .../Api/V1/System/CurrencyController.php           |    0
+ .../Api/V1/System/ExchangeRateController.php       |    0
+ .../Api/V1/System/SettingController.php            |    0
+ .../Api/V1/Treasury/BankAccountController.php      |    0
+ .../V1/Treasury/BankReconciliationController.php   |    0
+ .../Api/V1/Treasury/CashAccountController.php      |    0
+ .../Api/V1/Treasury/CashMovementController.php     |    0
+ .../Api/V1/User/PermissionController.php           |    0
+ .../Controllers/Api/V1/User/RoleController.php     |    0
+ .../Controllers/Api/V1/User/UserController.php     |    0
+ app/Http/Controllers/Controller.php                |    8 [32m+[m
+ app/Http/Middleware/CheckBranchAccess.php          |    0
+ app/Http/Middleware/CheckPermission.php            |    0
+ app/Http/Middleware/SetCurrentBranch.php           |    0
+ app/Http/Middleware/SetCurrentCompany.php          |    0
+ app/Jobs/GenerateReportJob.php                     |    0
+ app/Jobs/ProcessAIRequestJob.php                   |    0
+ app/Jobs/SendNotificationJob.php                   |    0
+ app/Listeners/CreateJournalEntryAfterPayment.php   |    0
+ app/Listeners/SendOrderNotification.php            |    0
+ app/Listeners/UpdateInventoryAfterOrder.php        |    0
+ app/Models/AccountingMapping.php                   |   47 [32m+[m
+ app/Models/AccountingPeriod.php                    |   49 [32m+[m
+ app/Models/ActivityLog.php                         |   67 [32m+[m
+ app/Models/Addon.php                               |   61 [32m+[m
+ app/Models/AiAnomaly.php                           |   67 [32m+[m
+ app/Models/AiAutomationRule.php                    |   45 [32m+[m
+ app/Models/AiConfiguration.php                     |   39 [32m+[m
+ app/Models/AiConversation.php                      |   50 [32m+[m
+ app/Models/AiDataset.php                           |   40 [32m+[m
+ app/Models/AiDocumentExtraction.php                |   53 [32m+[m
+ app/Models/AiFeedback.php                          |   49 [32m+[m
+ app/Models/AiForecast.php                          |   92 [32m+[m
+ app/Models/AiMessage.php                           |   54 [32m+[m
+ app/Models/AiModelExecution.php                    |  126 [32m+[m
+ app/Models/AiModelRegistry.php                     |   73 [32m+[m
+ app/Models/AiProvider.php                          |   58 [32m+[m
+ app/Models/AiRecommendation.php                    |   69 [32m+[m
+ app/Models/AiUsageLog.php                          |   77 [32m+[m
+ app/Models/AssetCategory.php                       |   51 [32m+[m
+ app/Models/AssetDepreciation.php                   |   63 [32m+[m
+ app/Models/AttendanceRecord.php                    |   73 [32m+[m
+ app/Models/AuditLog.php                            |   70 [32m+[m
+ app/Models/AutomationRule.php                      |   49 [32m+[m
+ app/Models/BackgroundJob.php                       |   56 [32m+[m
+ app/Models/BankAccount.php                         |   50 [32m+[m
+ app/Models/BankReconciliation.php                  |   57 [32m+[m
+ app/Models/Branch.php                              |  110 [32m+[m
+ app/Models/BranchPriceList.php                     |   33 [32m+[m
+ app/Models/Budget.php                              |   95 [32m+[m
+ app/Models/BusinessSetting.php                     |   44 [32m+[m
+ app/Models/CafeTable.php                           |   39 [32m+[m
+ app/Models/CashAccount.php                         |   68 [32m+[m
+ app/Models/CashMovement.php                        |   76 [32m+[m
+ app/Models/CashRegister.php                        |   61 [32m+[m
+ app/Models/ChartOfAccount.php                      |   64 [32m+[m
+ app/Models/Company.php                             |  189 [32m+[m
+ app/Models/CostCenter.php                          |   78 [32m+[m
+ app/Models/Coupon.php                              |   52 [32m+[m
+ app/Models/Currency.php                            |  121 [32m+[m
+ app/Models/Customer.php                            |   63 [32m+[m
+ app/Models/CustomerAddress.php                     |   49 [32m+[m
+ app/Models/CustomerFeedback.php                    |   55 [32m+[m
+ app/Models/CustomerReceipt.php                     |   89 [32m+[m
+ app/Models/CustomerReceiptAllocation.php           |   51 [32m+[m
+ app/Models/CustomerSegmentation.php                |   57 [32m+[m
+ app/Models/Delivery.php                            |   65 [32m+[m
+ app/Models/DeliveryPersonnel.php                   |   53 [32m+[m
+ app/Models/DeliveryStatusHistory.php               |   44 [32m+[m
+ app/Models/Department.php                          |   68 [32m+[m
+ app/Models/Discount.php                            |   65 [32m+[m
+ app/Models/Employee.php                            |  179 [32m+[m
+ app/Models/EmployeeBranchAssignment.php            |   54 [32m+[m
+ app/Models/EmployeeDocument.php                    |   45 [32m+[m
+ app/Models/EmployeeLoan.php                        |   75 [32m+[m
+ app/Models/EmployeeLoanRepayment.php               |   63 [32m+[m
+ app/Models/EmployeePayrollComponent.php            |   64 [32m+[m
+ app/Models/EmployeeSchedule.php                    |   57 [32m+[m
+ app/Models/EmploymentContract.php                  |   57 [32m+[m
+ app/Models/ExchangeRate.php                        |   69 [32m+[m
+ app/Models/Expense.php                             |  135 [32m+[m
+ app/Models/ExpenseCategory.php                     |   68 [32m+[m
+ app/Models/ExpenseClaim.php                        |   99 [32m+[m
+ app/Models/ExpenseClaimLine.php                    |   52 [32m+[m
+ app/Models/ExpensePayment.php                      |   64 [32m+[m
+ app/Models/FinancialPeriod.php                     |   43 [32m+[m
+ app/Models/FinancialYear.php                       |   41 [32m+[m
+ app/Models/FiscalYear.php                          |   49 [32m+[m
+ app/Models/FixedAsset.php                          |  133 [32m+[m
+ app/Models/GoodsReceipt.php                        |   77 [32m+[m
+ app/Models/GoodsReceiptLine.php                    |   70 [32m+[m
+ app/Models/Ingredient.php                          |   59 [32m+[m
+ app/Models/IngredientSubstitution.php              |   68 [32m+[m
+ app/Models/InventoryBalance.php                    |   63 [32m+[m
+ app/Models/InventoryLot.php                        |   89 [32m+[m
+ app/Models/InventoryTransaction.php                |  114 [32m+[m
+ app/Models/Invoice.php                             |   84 [32m+[m
+ app/Models/JobApplicant.php                        |   45 [32m+[m
+ app/Models/JobPosition.php                         |   68 [32m+[m
+ app/Models/JournalEntry.php                        |  150 [32m+[m
+ app/Models/JournalEntryLine.php                    |   90 [32m+[m
+ app/Models/LeaveBalance.php                        |   52 [32m+[m
+ app/Models/LeaveRequest.php                        |   69 [32m+[m
+ app/Models/LeaveType.php                           |   48 [32m+[m
+ app/Models/LoyaltyProgram.php                      |   42 [32m+[m
+ app/Models/LoyaltyTransaction.php                  |   42 [32m+[m
+ app/Models/MaintenanceRequest.php                  |   80 [32m+[m
+ app/Models/MarketingCampaign.php                   |   54 [32m+[m
+ app/Models/Notification.php                        |   81 [32m+[m
+ app/Models/NotificationRecipient.php               |   55 [32m+[m
+ app/Models/NotificationTemplate.php                |   56 [32m+[m
+ app/Models/Order.php                               |  148 [32m+[m
+ app/Models/OrderDiscount.php                       |   64 [32m+[m
+ app/Models/OrderItem.php                           |   52 [32m+[m
+ app/Models/OrderItemAddon.php                      |   51 [32m+[m
+ app/Models/OrderTax.php                            |   49 [32m+[m
+ app/Models/Payment.php                             |   77 [32m+[m
+ app/Models/PayrollComponent.php                    |   71 [32m+[m
+ app/Models/PayrollPayment.php                      |   71 [32m+[m
+ app/Models/PayrollPeriod.php                       |   51 [32m+[m
+ app/Models/PayrollRun.php                          |   80 [32m+[m
+ app/Models/PayrollSlip.php                         |  123 [32m+[m
+ app/Models/PayrollSlipLine.php                     |   55 [32m+[m
+ app/Models/PerformanceReview.php                   |   65 [32m+[m
+ app/Models/Permission.php                          |   43 [32m+[m
+ app/Models/PettyCash.php                           |  103 [32m+[m
+ app/Models/PosSession.php                          |   71 [32m+[m
+ app/Models/PosTerminal.php                         |   60 [32m+[m
+ app/Models/PriceList.php                           |   54 [32m+[m
+ app/Models/Product.php                             |  102 [32m+[m
+ app/Models/ProductAddon.php                        |   24 [32m+[m
+ app/Models/ProductCategory.php                     |   63 [32m+[m
+ app/Models/ProductModifier.php                     |   69 [32m+[m
+ app/Models/ProductModifierLink.php                 |   45 [32m+[m
+ app/Models/ProductModifierOption.php               |   45 [32m+[m
+ app/Models/ProductPrice.php                        |   48 [32m+[m
+ app/Models/ProductVariant.php                      |   46 [32m+[m
+ app/Models/ProductionConsumption.php               |   58 [32m+[m
+ app/Models/ProductionOutput.php                    |   58 [32m+[m
+ app/Models/ProductionWastage.php                   |   57 [32m+[m
+ app/Models/ProductionWorkOrder.php                 |  133 [32m+[m
+ app/Models/PurchaseOrder.php                       |  140 [32m+[m
+ app/Models/PurchaseOrderLine.php                   |   66 [32m+[m
+ app/Models/PurchaseRequest.php                     |   93 [32m+[m
+ app/Models/PurchaseRequestLine.php                 |   54 [32m+[m
+ app/Models/PurchaseReturn.php                      |  113 [32m+[m
+ app/Models/PurchaseReturnLine.php                  |   55 [32m+[m
+ app/Models/Recipe.php                              |   71 [32m+[m
+ app/Models/RecipeIngredient.php                    |   66 [32m+[m
+ app/Models/RecruitmentVacancy.php                  |   81 [32m+[m
+ app/Models/Refund.php                              |   66 [32m+[m
+ app/Models/ReorderRule.php                         |   65 [32m+[m
+ app/Models/ReportLog.php                           |   69 [32m+[m
+ app/Models/Reservation.php                         |   64 [32m+[m
+ app/Models/Role.php                                |   66 [32m+[m
+ app/Models/RolePermission.php                      |   28 [32m+[m
+ app/Models/SalesReturn.php                         |   71 [32m+[m
+ app/Models/SalesReturnLine.php                     |   48 [32m+[m
+ app/Models/ScheduledReport.php                     |   63 [32m+[m
+ app/Models/Shift.php                               |   97 [32m+[m
+ app/Models/StockAdjustment.php                     |  106 [32m+[m
+ app/Models/StockAdjustmentLine.php                 |   55 [32m+[m
+ app/Models/StockReservation.php                    |   76 [32m+[m
+ app/Models/StockTransfer.php                       |  106 [32m+[m
+ app/Models/StockTransferLine.php                   |   55 [32m+[m
+ app/Models/Stocktake.php                           |   79 [32m+[m
+ app/Models/StocktakeLine.php                       |   56 [32m+[m
+ app/Models/StorageLocation.php                     |   37 [32m+[m
+ app/Models/Supplier.php                            |  126 [32m+[m
+ app/Models/SupplierContract.php                    |   68 [32m+[m
+ app/Models/SupplierInvoice.php                     |   90 [32m+[m
+ app/Models/SupplierPayment.php                     |   81 [32m+[m
+ app/Models/SupplierPaymentAllocation.php           |   52 [32m+[m
+ app/Models/SupplierProduct.php                     |   53 [32m+[m
+ app/Models/SystemSetting.php                       |   44 [32m+[m
+ app/Models/TaxRate.php                             |   47 [32m+[m
+ app/Models/UnitOfMeasure.php                       |   69 [32m+[m
+ app/Models/User.php                                |  116 [32m+[m
+ app/Models/UserBranchAccess.php                    |   61 [32m+[m
+ app/Models/UserRole.php                            |   25 [32m+[m
+ app/Models/UserSession.php                         |   48 [32m+[m
+ app/Models/Warehouse.php                           |  108 [32m+[m
+ app/Models/WastageRecord.php                       |   87 [32m+[m
+ app/Models/WorkShift.php                           |   50 [32m+[m
+ app/Notifications/OrderNotification.php            |    0
+ app/Notifications/PaymentNotification.php          |    0
+ app/Notifications/SystemNotification.php           |    0
+ app/Providers/AppServiceProvider.php               |   24 [32m+[m
+ app/Repositories/CompanyRepository.php             |    0
+ app/Repositories/InventoryRepository.php           |    0
+ app/Repositories/OrderRepository.php               |    0
+ app/Repositories/ProductRepository.php             |    0
+ app/Repositories/UserRepository.php                |    0
+ app/Services/AI/AIServiceClient.php                |    0
+ .../Accounting/AccountingPostingService.php        |    0
+ app/Services/Accounting/FinancialReportService.php |    0
+ app/Services/Accounting/JournalEntryService.php    |    0
+ .../Inventory/InventoryReservationService.php      |  314 [32m+[m
+ app/Services/Inventory/InventoryService.php        |  220 [32m+[m
+ app/Services/Inventory/StockMovementService.php    |    0
+ app/Services/Inventory/StockTransferService.php    |    0
+ app/Services/Sales/OrderService.php                |    0
+ app/Services/Sales/PaymentService.php              |    0
+ app/Services/Sales/RefundService.php               |    0
+ artisan                                            |   18 [32m+[m
+ bootstrap/app.php                                  |   18 [32m+[m
+ bootstrap/cache/.gitignore                         |    2 [32m+[m
+ bootstrap/providers.php                            |    7 [32m+[m
+ composer.json                                      |   86 [32m+[m
+ composer.lock                                      | 8487 [32m++++++++++++++++++++[m
+ config/app.php                                     |  126 [32m+[m
+ config/auth.php                                    |  117 [32m+[m
+ config/cache.php                                   |  117 [32m+[m
+ config/database.php                                |  184 [32m+[m
+ config/filesystems.php                             |   80 [32m+[m
+ config/logging.php                                 |  132 [32m+[m
+ config/mail.php                                    |  118 [32m+[m
+ config/queue.php                                   |  129 [32m+[m
+ config/services.php                                |   38 [32m+[m
+ config/session.php                                 |  217 [32m+[m
+ database/.gitignore                                |    1 [32m+[m
+ database/factories/UserFactory.php                 |   45 [32m+[m
+ .../0001_01_01_000000_create_users_table.php       |   49 [32m+[m
+ .../0001_01_01_000001_create_cache_table.php       |   35 [32m+[m
+ .../0001_01_01_000002_create_jobs_table.php        |   57 [32m+[m
+ database/seeders/AddonSeeder.php                   |   77 [32m+[m
+ database/seeders/BranchSeeder.php                  |   95 [32m+[m
+ database/seeders/CompanySeeder.php                 |   72 [32m+[m
+ database/seeders/DatabaseSeeder.php                |   54 [32m+[m
+ database/seeders/IngredientSeeder.php              |  151 [32m+[m
+ database/seeders/IngredientSubstitutionSeeder.php  |   19 [32m+[m
+ database/seeders/PermissionSeeder.php              |  118 [32m+[m
+ database/seeders/ProductAddonSeeder.php            |  127 [32m+[m
+ database/seeders/ProductCategorySeeder.php         |   80 [32m+[m
+ database/seeders/ProductModifierLinkSeeder.php     |  106 [32m+[m
+ database/seeders/ProductModifierOptionSeeder.php   |  105 [32m+[m
+ database/seeders/ProductModifierSeeder.php         |  102 [32m+[m
+ database/seeders/ProductSeeder.php                 |  155 [32m+[m
+ database/seeders/ProductVariantSeeder.php          |   61 [32m+[m
+ database/seeders/RecipeIngredientSeeder.php        |  231 [32m+[m
+ database/seeders/RecipeSeeder.php                  |  100 [32m+[m
+ database/seeders/RoleSeeder.php                    |   94 [32m+[m
+ database/seeders/UnitOfMeasureSeeder.php           |   62 [32m+[m
+ database/seeders/UserBranchAccessSeeder.php        |  121 [32m+[m
+ database/seeders/UserSeeder.php                    |  122 [32m+[m
+ docs/api-structure.md                              |    0
+ docs/business-rules.md                             |    0
+ docs/database-map.md                               |    0
+ package.json                                       |   17 [32m+[m
+ phpunit.xml                                        |   36 [32m+[m
+ public/.htaccess                                   |   25 [32m+[m
+ public/favicon.ico                                 |    0
+ public/index.php                                   |   20 [32m+[m
+ public/robots.txt                                  |    2 [32m+[m
+ resources/css/app.css                              |   11 [32m+[m
+ resources/js/app.js                                |    1 [32m+[m
+ resources/js/bootstrap.js                          |    4 [32m+[m
+ resources/views/welcome.blade.php                  |  277 [32m+[m
+ routes/api.php                                     |    0
+ routes/channels.php                                |    0
+ routes/console.php                                 |   20 [32m+[m
+ routes/web.php                                     |    7 [32m+[m
+ storage/app/.gitignore                             |    4 [32m+[m
+ storage/app/private/.gitignore                     |    2 [32m+[m
+ storage/app/public/.gitignore                      |    2 [32m+[m
+ storage/framework/.gitignore                       |    9 [32m+[m
+ storage/framework/cache/.gitignore                 |    3 [32m+[m
+ storage/framework/cache/data/.gitignore            |    2 [32m+[m
+ storage/framework/sessions/.gitignore              |    2 [32m+[m
+ storage/framework/testing/.gitignore               |    2 [32m+[m
+ storage/framework/views/.gitignore                 |    2 [32m+[m
+ storage/logs/.gitignore                            |    2 [32m+[m
+ tests/Feature/ExampleTest.php                      |   19 [32m+[m
+ .../Inventory/ExpireStockReservationsTest.php      |  146 [32m+[m
+ .../Inventory/InventoryReservationServiceTest.php  |  433 [32m+[m
+ tests/Feature/Inventory/InventoryServiceTest.php   |  343 [32m+[m
+ tests/TestCase.php                                 |   10 [32m+[m
+ tests/Unit/ExampleTest.php                         |   16 [32m+[m
+ 382 files changed, 26122 insertions(+)

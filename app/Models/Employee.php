@@ -52,6 +52,14 @@ class Employee extends Model
     {
         return $this->belongsTo(Company::class, 'company_id', 'company_id');
     }
+    public function department(): BelongsTo
+{
+    return $this->belongsTo(
+        Department::class,
+        'department_id',
+        'department_id'
+    );
+}
 
     public function manager(): BelongsTo
     {
@@ -175,5 +183,127 @@ public function deliveryPersonnel(): HasMany
         'employee_id'
     );
 }
+
+/**
+ * سجلات حضور الموظف.
+ */
+public function attendanceRecords(): HasMany
+{
+    return $this->hasMany(
+        AttendanceRecord::class,
+        'employee_id',
+        'employee_id'
+    );
+}
+
+/**
+ * جداول دوام الموظف.
+ */
+public function schedules(): HasMany
+{
+    return $this->hasMany(
+        EmployeeSchedule::class,
+        'employee_id',
+        'employee_id'
+    );
+}
+
+/**
+ * مطالبات المصروفات الخاصة بالموظف.
+ */
+public function expenseClaims(): HasMany
+{
+    return $this->hasMany(
+        ExpenseClaim::class,
+        'employee_id',
+        'employee_id'
+    );
+}
+
+/**
+ * أرصدة إجازات الموظف.
+ */
+public function leaveBalances(): HasMany
+{
+    return $this->hasMany(
+        LeaveBalance::class,
+        'employee_id',
+        'employee_id'
+    );
+}
+
+/**
+ * طلبات إجازات الموظف.
+ */
+public function leaveRequests(): HasMany
+{
+    return $this->hasMany(
+        LeaveRequest::class,
+        'employee_id',
+        'employee_id'
+    );
+}
+
+/**
+ * طلبات الصيانة المسندة إلى الموظف.
+ */
+public function assignedMaintenanceRequests(): HasMany
+{
+    return $this->hasMany(
+        MaintenanceRequest::class,
+        'assigned_to',
+        'employee_id'
+    );
+}
+
+/**
+ * طلبات الصيانة التي أبلغ عنها الموظف.
+ */
+public function reportedMaintenanceRequests(): HasMany
+{
+    return $this->hasMany(
+        MaintenanceRequest::class,
+        'reported_by',
+        'employee_id'
+    );
+}
+
+/**
+ * طلبات الشراء التي أنشأها الموظف.
+ */
+public function purchaseRequests(): HasMany
+{
+    return $this->hasMany(
+        PurchaseRequest::class,
+        'requested_by',
+        'employee_id'
+    );
+}
+
+/**
+ * الورديات المسجلة للموظف.
+ */
+public function shifts(): HasMany
+{
+    return $this->hasMany(
+        Shift::class,
+        'employee_id',
+        'employee_id'
+    );
+}
+
+/**
+ * حساب المستخدم المرتبط بالموظف.
+ */
+public function user(): BelongsTo
+{
+    return $this->belongsTo(
+        User::class,
+        'employee_id',
+        'employee_id'
+    );
+}
+
+
 
 }

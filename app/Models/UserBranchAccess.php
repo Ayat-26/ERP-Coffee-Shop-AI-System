@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Relations\Pivot;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class UserBranchAccess extends Pivot
 {
@@ -26,8 +27,7 @@ class UserBranchAccess extends Pivot
         'can_transact' => 'boolean',
     ];
 
-  
-    public function user()
+    public function user(): BelongsTo
     {
         return $this->belongsTo(
             User::class,
@@ -36,8 +36,7 @@ class UserBranchAccess extends Pivot
         );
     }
 
-  
-    public function branch()
+    public function branch(): BelongsTo
     {
         return $this->belongsTo(
             Branch::class,
@@ -45,17 +44,4 @@ class UserBranchAccess extends Pivot
             'branch_id'
         );
     }
-
-    public function branches()
-{
-    return $this->belongsToMany(
-        Branch::class,
-        'erp.user_branch_access',
-        'user_id',
-        'branch_id'
-    )->withPivot([
-        'can_view',
-        'can_transact',
-    ]);
-}
 }

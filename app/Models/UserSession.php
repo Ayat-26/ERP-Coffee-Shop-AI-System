@@ -7,10 +7,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class UserSession extends Model
 {
-    protected $table = 'user_sessions';
+    protected $table = 'erp.user_sessions';
+    
 
     protected $primaryKey = 'session_id';
+public $incrementing = true;
 
+protected $keyType = 'int';
     public $timestamps = false;
 
     protected $fillable = [
@@ -24,6 +27,9 @@ class UserSession extends Model
         'revoked_at',
         'is_active',
     ];
+    protected $hidden = [
+    'session_token_hash',
+];
 
     protected function casts(): array
     {

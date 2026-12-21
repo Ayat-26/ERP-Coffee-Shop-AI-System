@@ -40,27 +40,27 @@ class Role extends Model
         );
     }
 
-    public function users()
-    {
-        return $this->belongsToMany(
-            User::class,
-            'erp.user_roles',
-            'role_id',
-            'user_id',
-            'role_id',
-            'user_id'
-        );
-    }
+public function users()
+{
+    return $this->belongsToMany(
+        User::class,
+        'erp.user_roles',
+        'role_id',
+        'user_id',
+        'role_id',
+        'user_id'
+    )->using(UserRole::class);
+}
 
-    public function permissions()
-    {
-        return $this->belongsToMany(
-            Permission::class,
-            'erp.role_permissions',
-            'role_id',
-            'permission_id',
-            'role_id',
-            'permission_id'
-        );
-    }
+   public function permissions()
+{
+    return $this->belongsToMany(
+        Permission::class,
+        'erp.role_permissions',
+        'role_id',
+        'permission_id',
+        'role_id',
+        'permission_id'
+    )->using(RolePermission::class);
+}
 }

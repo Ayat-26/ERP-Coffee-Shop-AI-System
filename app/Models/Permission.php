@@ -29,15 +29,15 @@ class Permission extends Model
         'permission_id' => 'integer',
     ];
 
-    public function roles()
-    {
-        return $this->belongsToMany(
-            Role::class,
-            'erp.role_permissions',
-            'permission_id',
-            'role_id',
-            'permission_id',
-            'role_id'
-        );
-    }
+   public function roles()
+{
+    return $this->belongsToMany(
+        Role::class,
+        'erp.role_permissions',
+        'permission_id',
+        'role_id',
+        'permission_id',
+        'role_id'
+    )->using(RolePermission::class);
+}
 }

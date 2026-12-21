@@ -61,4 +61,13 @@ class ChartOfAccount extends Model
             'account_id'
         );
     }
+
+    public function revenueCategories(): HasMany
+{
+    return $this->hasMany(
+        RevenueCategory::class,
+        'default_account_id',
+        'account_id'
+    );
+}
 }

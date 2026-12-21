@@ -22,15 +22,15 @@ class Department extends Model
         'is_active',
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'company_id' => 'integer',
-            'parent_department_id' => 'integer',
-            'is_active' => 'boolean',
-        ];
-    }
-
+   protected function casts(): array
+{
+    return [
+        'department_id' => 'integer',
+        'company_id' => 'integer',
+        'parent_department_id' => 'integer',
+        'is_active' => 'boolean',
+    ];
+}
     public function company(): BelongsTo
     {
         return $this->belongsTo(
@@ -61,6 +61,15 @@ class Department extends Model
 {
     return $this->hasMany(
         JobPosition::class,
+        'department_id',
+        'department_id'
+    );
+}
+
+public function employees(): HasMany
+{
+    return $this->hasMany(
+        Employee::class,
         'department_id',
         'department_id'
     );

@@ -5,6 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Notifications\ResetPasswordNotification;
 
 class User extends Authenticatable
 {
@@ -71,17 +73,17 @@ class User extends Authenticatable
     }
 
   
-    public function roles()
-    {
-        return $this->belongsToMany(
-            Role::class,
-            'erp.user_roles',
-            'user_id',
-            'role_id',
-            'user_id',
-            'role_id'
-        );
-    }
+  public function roles()
+{
+    return $this->belongsToMany(
+        Role::class,
+        'erp.user_roles',
+        'user_id',
+        'role_id',
+        'user_id',
+        'role_id'
+    )->using(UserRole::class);
+}
 
     public function reportLogs(): HasMany
 {
@@ -112,5 +114,38 @@ public function createdCashMovements(): HasMany
         'user_id'
     );
 }
+
+public function branches()
+{
+    return $this->belongsToMany(
+        Branch::class,
+        'erp.user_branch_access',
+        'user_id',
+        'branch_id',
+        'user_id',
+        'branch_id'
+    )->using(UserBranchAccess::class)
+     ->withPivot([
+         'can_view',
+         'can_transact',
+     ]);
+}
+
+
+public function getEmailForPasswordReset(): string
+{
+    return $this->email;
+}
+
+
+/**
+ * إرسال إشعار استعادة كلمة المرور المخصص.
+ */
+public function sendPasswordResetNotification($token): void
+{
+    $this->notify(new ResetPasswordNotification($token));
+}
+
+
 
 }
