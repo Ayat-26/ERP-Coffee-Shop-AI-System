@@ -1,32 +1,42 @@
-// frontend/src/services/dashboard.service.ts
 import { apiRequest } from "@/lib/api";
 
-export interface DashboardStats {
-  total_sales: number;
-  total_orders: number;
-  total_customers: number;
-  total_products: number;
-  today_sales: number;
-  today_orders: number;
-  pending_deliveries: number;
-  low_stock_items: number;
-}
-
-export interface RecentOrder {
-  order_id: number;
-  order_number: string;
-  customer_name: string | null;
-  total_amount: number;
-  status: string;
-  created_at: string;
-}
+import type {
+  ApiResponse,
+  DashboardStatistics,
+  SalesChartItem,
+  RecentOrder,
+  TopProduct,
+  RecentActivity,
+} from "@/types/dashboard";
 
 export const dashboardService = {
-  async getStats(): Promise<DashboardStats> {
-    return apiRequest<DashboardStats>("/dashboard/stats");
+  async getStatistics(): Promise<ApiResponse<DashboardStatistics>> {
+    return apiRequest<ApiResponse<DashboardStatistics>>(
+      "/api/v1/dashboard/statistics"
+    );
   },
 
-  async getRecentOrders(): Promise<RecentOrder[]> {
-    return apiRequest<RecentOrder[]>("/dashboard/recent-orders");
+  async getSalesChart(): Promise<ApiResponse<SalesChartItem[]>> {
+    return apiRequest<ApiResponse<SalesChartItem[]>>(
+      "/api/v1/dashboard/sales-chart"
+    );
+  },
+
+  async getRecentOrders(): Promise<ApiResponse<RecentOrder[]>> {
+    return apiRequest<ApiResponse<RecentOrder[]>>(
+      "/api/v1/dashboard/recent-orders"
+    );
+  },
+
+  async getTopProducts(): Promise<ApiResponse<TopProduct[]>> {
+    return apiRequest<ApiResponse<TopProduct[]>>(
+      "/api/v1/dashboard/top-products"
+    );
+  },
+
+  async getRecentActivity(): Promise<ApiResponse<RecentActivity[]>> {
+    return apiRequest<ApiResponse<RecentActivity[]>>(
+      "/api/v1/dashboard/recent-activity"
+    );
   },
 };

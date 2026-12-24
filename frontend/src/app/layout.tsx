@@ -28,7 +28,7 @@ export default function RootLayout({
 }: RootLayoutProps) {
   return (
     <html lang="ar" dir="rtl">
-      <body className={cairo.className}>
+      <body className={`${cairo.variable} font-sans`}>
         {children}
       </body>
     </html>

@@ -1,13 +1,30 @@
+
 <?php
 
 use Illuminate\Support\Facades\Route;
+
 use App\Http\Controllers\Api\V1\Auth\AuthController;
 use App\Http\Controllers\Api\V1\Auth\LoginController;
 use App\Http\Controllers\Api\V1\Auth\LogoutController;
 use App\Http\Controllers\Api\V1\Auth\PasswordController;
 use App\Http\Controllers\Api\V1\Auth\PasswordResetController;
+
 use App\Http\Controllers\Api\V1\Dashboard\DashboardController;
 use App\Http\Controllers\Api\V1\Dashboard\DashboardStatisticsController;
+
+use App\Http\Controllers\Api\V1\Product\ProductCategoryController;
+use App\Http\Controllers\Api\V1\Product\ProductController;
+use App\Http\Controllers\Api\V1\Product\ProductAddonController;
+use App\Http\Controllers\Api\V1\Product\ProductModifierController;
+use App\Http\Controllers\Api\V1\Product\ProductVariantController;
+use App\Http\Controllers\Api\V1\Product\ProductPriceController;
+
+use App\Http\Controllers\Api\V1\Inventory\IngredientController;
+
+use App\Http\Controllers\Api\V1\Recipe\RecipeController;
+use App\Http\Controllers\Api\V1\Recipe\ProductionController;
+
+use App\Http\Controllers\Api\V1\Inventory\UnitOfMeasureController;
 
 /*
 |--------------------------------------------------------------------------
@@ -15,10 +32,12 @@ use App\Http\Controllers\Api\V1\Dashboard\DashboardStatisticsController;
 |--------------------------------------------------------------------------
 */
 
-// اختبار حالة API
+// =========================================================
+// اختبار حالة API (Health Check)
+// =========================================================
 Route::get('/health', function () {
     return response()->json([
-        'status'  => 'success',
+        'status' => 'success',
         'message' => 'واجهة API تعمل بنجاح',
     ]);
 });
@@ -95,6 +114,435 @@ Route::prefix('v1/dashboard')
         Route::get('/recent-activity', [
             DashboardController::class,
             'recentActivity',
+        ]);
+
+    });
+
+// =========================================================
+// مسارات تصنيفات المنتجات (Product Categories) - محمية
+// =========================================================
+Route::prefix('v1/product-categories')
+    ->middleware('auth:sanctum')
+    ->group(function () {
+
+        // قائمة التصنيفات والإحصائيات
+        Route::get('/', [
+            ProductCategoryController::class,
+            'index',
+        ]);
+
+        // التصنيفات الرئيسية لاختيار التصنيف الأب
+        Route::get('/parents', [
+            ProductCategoryController::class,
+            'parents',
+        ]);
+
+        // إنشاء تصنيف
+        Route::post('/', [
+            ProductCategoryController::class,
+            'store',
+        ]);
+
+        // عرض تصنيف
+        Route::get('/{id}', [
+            ProductCategoryController::class,
+            'show',
+        ])->whereNumber('id');
+
+        // تعديل تصنيف
+        Route::put('/{id}', [
+            ProductCategoryController::class,
+            'update',
+        ])->whereNumber('id');
+
+        // حذف تصنيف
+        Route::delete('/{id}', [
+            ProductCategoryController::class,
+            'destroy',
+        ])->whereNumber('id');
+
+    });
+
+// =========================================================
+// مسارات المنتجات (Products) - محمية
+// =========================================================
+Route::prefix('v1/products')
+    ->middleware('auth:sanctum')
+    ->group(function () {
+
+        // تصنيفات الشركة لاستخدامها في نموذج المنتج
+        Route::get('/categories', [
+            ProductController::class,
+            'categories',
+        ]);
+
+        // قائمة المنتجات والإحصائيات
+        Route::get('/', [
+            ProductController::class,
+            'index',
+        ]);
+
+        // إنشاء منتج
+        Route::post('/', [
+            ProductController::class,
+            'store',
+        ]);
+
+        // عرض منتج
+        Route::get('/{id}', [
+            ProductController::class,
+            'show',
+        ])->whereNumber('id');
+
+        // تعديل منتج
+        Route::put('/{id}', [
+            ProductController::class,
+            'update',
+        ])->whereNumber('id');
+
+        // حذف منتج
+        Route::delete('/{id}', [
+            ProductController::class,
+            'destroy',
+        ])->whereNumber('id');
+
+    });
+
+// =========================================================
+// متغيرات المنتجات (Product Variants) - محمية
+// =========================================================
+Route::prefix('v1/products/{productId}/variants')
+    ->middleware('auth:sanctum')
+    ->whereNumber('productId')
+    ->group(function () {
+
+        Route::get('/', [
+            ProductVariantController::class,
+            'index',
+        ]);
+
+        Route::post('/', [
+            ProductVariantController::class,
+            'store',
+        ]);
+
+        Route::get('/{variantId}', [
+            ProductVariantController::class,
+            'show',
+        ])->whereNumber('variantId');
+
+        Route::put('/{variantId}', [
+            ProductVariantController::class,
+            'update',
+        ])->whereNumber('variantId');
+
+        Route::delete('/{variantId}', [
+            ProductVariantController::class,
+            'destroy',
+        ])->whereNumber('variantId');
+
+    });
+
+// =========================================================
+// إضافات المنتجات (Product Addons) - محمية
+// =========================================================
+Route::prefix('v1/product-addons')
+    ->middleware('auth:sanctum')
+    ->group(function () {
+
+        Route::get('/', [
+            ProductAddonController::class,
+            'index',
+        ]);
+
+        Route::post('/', [
+            ProductAddonController::class,
+            'store',
+        ]);
+
+        Route::get('/{id}', [
+            ProductAddonController::class,
+            'show',
+        ])->whereNumber('id');
+
+        Route::put('/{id}', [
+            ProductAddonController::class,
+            'update',
+        ])->whereNumber('id');
+
+        Route::delete('/{id}', [
+            ProductAddonController::class,
+            'destroy',
+        ])->whereNumber('id');
+
+    });
+
+// =========================================================
+// ربط إضافات المنتجات وفك ارتباطها - محمية
+// =========================================================
+Route::prefix('v1/products/{productId}/addons')
+    ->middleware('auth:sanctum')
+    ->whereNumber('productId')
+    ->group(function () {
+
+        // جلب إضافات المنتج المرتبطة به
+        Route::get('/', [
+            ProductAddonController::class,
+            'productAddons',
+        ]);
+
+        // ربط إضافات بالمنتج
+        Route::post('/', [
+            ProductAddonController::class,
+            'attachToProduct',
+        ]);
+
+        // فك ارتباط إضافة بالمنتج
+        Route::delete('/{addonId}', [
+            ProductAddonController::class,
+            'detachFromProduct',
+        ])->whereNumber('addonId');
+
+    });
+
+// =========================================================
+// معدّلات المنتجات (Product Modifiers) - محمية
+// =========================================================
+Route::prefix('v1/product-modifiers')
+    ->middleware('auth:sanctum')
+    ->group(function () {
+
+        Route::get('/', [
+            ProductModifierController::class,
+            'index',
+        ]);
+
+        Route::post('/', [
+            ProductModifierController::class,
+            'store',
+        ]);
+
+        Route::get('/{id}', [
+            ProductModifierController::class,
+            'show',
+        ])->whereNumber('id');
+
+        Route::put('/{id}', [
+            ProductModifierController::class,
+            'update',
+        ])->whereNumber('id');
+
+        Route::delete('/{id}', [
+            ProductModifierController::class,
+            'destroy',
+        ])->whereNumber('id');
+
+    });
+
+// =========================================================
+// خيارات المعدّلات - محمية
+// =========================================================
+Route::prefix('v1/product-modifiers/{modifierId}/options')
+    ->middleware('auth:sanctum')
+    ->whereNumber('modifierId')
+    ->group(function () {
+
+        Route::post('/', [
+            ProductModifierController::class,
+            'storeOption',
+        ]);
+
+        Route::put('/{optionId}', [
+            ProductModifierController::class,
+            'updateOption',
+        ])->whereNumber('optionId');
+
+        Route::delete('/{optionId}', [
+            ProductModifierController::class,
+            'destroyOption',
+        ])->whereNumber('optionId');
+
+    });
+
+// =========================================================
+// ربط معدّلات المنتجات وفك ارتباطها - محمية
+// =========================================================
+Route::prefix('v1/products/{productId}/modifiers')
+    ->middleware('auth:sanctum')
+    ->whereNumber('productId')
+    ->group(function () {
+
+        // جلب معدّلات المنتج المرتبطة به
+        Route::get('/', [
+            ProductModifierController::class,
+            'productModifiers',
+        ]);
+
+        // ربط معدّلات بالمنتج
+        Route::post('/', [
+            ProductModifierController::class,
+            'attachToProduct',
+        ]);
+
+        // فك ارتباط معدّل بالمنتج
+        Route::delete('/{modifierId}', [
+            ProductModifierController::class,
+            'detachFromProduct',
+        ])->whereNumber('modifierId');
+
+    });
+
+// =========================================================
+// أسعار المنتجات (Product Prices) - محمية
+// =========================================================
+Route::prefix('v1/product-prices')
+    ->middleware('auth:sanctum')
+    ->group(function () {
+
+        Route::get('/', [
+            ProductPriceController::class,
+            'index',
+        ]);
+
+        Route::post('/', [
+            ProductPriceController::class,
+            'store',
+        ]);
+
+        Route::get('/{id}', [
+            ProductPriceController::class,
+            'show',
+        ])->whereNumber('id');
+
+        Route::put('/{id}', [
+            ProductPriceController::class,
+            'update',
+        ])->whereNumber('id');
+
+        Route::delete('/{id}', [
+            ProductPriceController::class,
+            'destroy',
+        ])->whereNumber('id');
+
+    });
+
+// =========================================================
+// المكونات (Ingredients) - محمية
+// =========================================================
+Route::prefix('v1/ingredients')
+    ->middleware('auth:sanctum')
+    ->group(function () {
+
+        // قائمة المكونات والإحصائيات
+        Route::get('/', [
+            IngredientController::class,
+            'index',
+        ]);
+
+        // إنشاء مكون
+        Route::post('/', [
+            IngredientController::class,
+            'store',
+        ]);
+
+        // عرض مكون
+        Route::get('/{id}', [
+            IngredientController::class,
+            'show',
+        ])->whereNumber('id');
+
+        // تعديل مكون
+        Route::put('/{id}', [
+            IngredientController::class,
+            'update',
+        ])->whereNumber('id');
+
+        // حذف مكون
+        Route::delete('/{id}', [
+            IngredientController::class,
+            'destroy',
+        ])->whereNumber('id');
+
+    });
+
+
+    // =========================================================
+// وحدات القياس (Units Of Measure) - محمية
+// =========================================================
+Route::prefix('v1/units-of-measure')
+    ->middleware('auth:sanctum')
+    ->group(function () {
+
+        // جلب وحدات القياس التابعة للشركة
+        Route::get('/', [
+            UnitOfMeasureController::class,
+            'index',
+        ]);
+
+    });
+
+// =========================================================
+// الوصفات (Recipes) - محمية
+// =========================================================
+Route::prefix('v1/recipes')
+    ->middleware('auth:sanctum')
+    ->group(function () {
+
+        // قائمة الوصفات والإحصائيات
+        Route::get('/', [
+            RecipeController::class,
+            'index',
+        ]);
+
+        // إنشاء وصفة مع مكوناتها
+        Route::post('/', [
+            RecipeController::class,
+            'store',
+        ]);
+
+        // عرض وصفة ومكوناتها
+        Route::get('/{id}', [
+            RecipeController::class,
+            'show',
+        ])->whereNumber('id');
+
+        // تعديل وصفة ومكوناتها
+        Route::put('/{id}', [
+            RecipeController::class,
+            'update',
+        ])->whereNumber('id');
+
+        // حذف وصفة
+        Route::delete('/{id}', [
+            RecipeController::class,
+            'destroy',
+        ])->whereNumber('id');
+
+        // تفعيل وصفة
+        Route::patch('/{id}/activate', [
+            RecipeController::class,
+            'activate',
+        ])->whereNumber('id');
+
+        // إيقاف وصفة
+        Route::patch('/{id}/deactivate', [
+            RecipeController::class,
+            'deactivate',
+        ])->whereNumber('id');
+
+    });
+
+// =========================================================
+// الإنتاج (Production) - محمية
+// =========================================================
+Route::prefix('v1/production')
+    ->middleware('auth:sanctum')
+    ->group(function () {
+
+        // معاينة احتياجات الإنتاج دون خصم المخزون
+        Route::post('/preview', [
+            ProductionController::class,
+            'preview',
         ]);
 
     });

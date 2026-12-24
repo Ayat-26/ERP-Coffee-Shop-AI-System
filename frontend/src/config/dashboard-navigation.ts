@@ -56,7 +56,7 @@ export const dashboardSections: NavSection[] = [
     title: "المخزون والمشتريات",
     icon: Warehouse,
     items: [
-      { title: "المكونات", href: "/dashboard/ingredients", icon: Package },
+      { title: "المكونات", href: "/ingredients", icon: Package },
       { title: "المستودعات", href: "/dashboard/warehouses", icon: Warehouse },
       { title: "أرصدة المخزون", href: "/dashboard/inventory-balances", icon: Boxes },
       { title: "دفعات المخزون", href: "/dashboard/inventory-lots", icon: Boxes },
@@ -76,13 +76,12 @@ export const dashboardSections: NavSection[] = [
     title: "المنتجات والإنتاج",
     icon: Coffee,
     items: [
-      { title: "المنتجات", href: "/dashboard/products", icon: Coffee },
-      { title: "أنواع المنتجات", href: "/dashboard/product-variants", icon: Coffee },
-      { title: "تصنيفات المنتجات", href: "/dashboard/product-categories", icon: Coffee },
-      { title: "قوائم الأسعار", href: "/dashboard/price-lists", icon: FileText },
-      { title: "الإضافات", href: "/dashboard/addons", icon: Sparkles },
-      { title: "الوصفات", href: "/dashboard/recipes", icon: FileText },
-      { title: "أوامر الإنتاج", href: "/dashboard/production-work-orders", icon: FileText },
+      { title: "المنتجات", href: "/products", icon: Coffee },
+      { title: "تصنيفات المنتجات", href: "/categories", icon: Coffee },
+      { title: "معدلات الانتاج", href: "/product-modifiers", icon: FileText },
+      { title: "الإضافات", href: "/addons", icon: Sparkles },
+      { title: "الوصفات", href: "/recipes", icon: FileText },
+      { title: " الإنتاج", href: "/production", icon: FileText },
     ],
   },
   {

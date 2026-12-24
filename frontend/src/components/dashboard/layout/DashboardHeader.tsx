@@ -1,14 +1,11 @@
 
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
 
 import {
   Bell,
-  ChevronDown,
-  LogOut,
   Menu,
   Search,
   UserRound,
@@ -18,18 +15,24 @@ import {
 import { authService } from "@/services/auth.service";
 import type { User } from "@/types/auth";
 
+import ProfileModal from "@/components/dashboard/layout/ProfileModal";
+import NotificationsModal from "@/components/dashboard/layout/NotificationsModal";
+
 interface DashboardHeaderProps {
   onMenuClick: () => void;
+  collapsed: boolean;
 }
 
 export default function DashboardHeader({
   onMenuClick,
+  collapsed,
 }: DashboardHeaderProps) {
   const router = useRouter();
-  const profileRef = useRef<HTMLDivElement>(null);
 
   const [searchOpen, setSearchOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+
   const [user, setUser] = useState<User | null>(null);
   const [userLoading, setUserLoading] = useState(true);
   const [profileError, setProfileError] = useState("");
@@ -64,28 +67,7 @@ export default function DashboardHeader({
     };
   }, []);
 
-  // Close profile menu when clicking outside
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (
-        profileRef.current &&
-        !profileRef.current.contains(event.target as Node)
-      ) {
-        setProfileOpen(false);
-      }
-    }
-
-    document.addEventListener("mousedown", handleClickOutside);
-
-    return () => {
-      document.removeEventListener(
-        "mousedown",
-        handleClickOutside
-      );
-    };
-  }, []);
-
-  // Navigate to login page
+  // Logout
   function handleLogout() {
     setProfileOpen(false);
     router.push("/login");
@@ -95,187 +77,185 @@ export default function DashboardHeader({
   function handleSearchToggle() {
     setSearchOpen((previous) => !previous);
     setProfileOpen(false);
+    setNotificationsOpen(false);
   }
 
-  // Toggle profile menu
+  // Toggle profile modal
   function handleProfileToggle() {
     setProfileOpen((previous) => !previous);
+    setSearchOpen(false);
+    setNotificationsOpen(false);
+  }
+
+  // Toggle notifications modal
+  function handleNotificationsToggle() {
+    setNotificationsOpen((previous) => !previous);
+    setProfileOpen(false);
     setSearchOpen(false);
   }
 
   return (
-   <header
-  dir="rtl"
-  className="
-    fixed inset-x-0 top-0 z-50
-    h-[72px] w-full
-    border-b border-border
-    bg-surface
-  "
->
-      <div
-        className="
-          relative flex h-[72px] w-full
-          items-center justify-between
-          gap-2 px-3
-          sm:gap-3 sm:px-5
-          lg:px-8
-        "
+    <>
+      <header
+        dir="rtl"
+        className={`
+          fixed top-3 left-3 right-3 z-50
+          h-[72px]
+          rounded-4xl
+          border border-border
+          bg-surface
+          transition-[right] duration-300 ease-in-out
+          ${collapsed ? "lg:right-[84px]" : "lg:right-[272px]"}
+        `}
       >
-        {/* Right: Menu and Branding */}
-        <div className="flex min-w-0 shrink-0 items-center gap-2 sm:gap-3">
-          {/* Mobile Menu Button */}
-          <button
-            type="button"
-            onClick={() => {
-              setProfileOpen(false);
-              onMenuClick();
-            }}
-            aria-label="فتح القائمة الجانبية"
-            className="
-              flex h-9 w-9 shrink-0 items-center justify-center
-              rounded-xl text-text-secondary
-              transition-colors hover:bg-primary-light
-              hover:text-primary
-              lg:hidden
-            "
-          >
-            <Menu size={22} />
-          </button>
-
-          {/* Logo */}
-          <div className="hidden shrink-0 items-center sm:flex">
-            <div
+        <div
+          className="
+            relative flex h-full w-full
+            items-center justify-between
+            gap-1 px-2
+            sm:gap-3 sm:px-4
+            lg:px-6
+          "
+        >
+          {/* Right: Sidebar Menu */}
+          <div className="flex shrink-0 items-center">
+            <button
+              type="button"
+              onClick={() => {
+                setProfileOpen(false);
+                setSearchOpen(false);
+                setNotificationsOpen(false);
+                onMenuClick();
+              }}
+              aria-label="فتح القائمة الجانبية"
               className="
-                flex h-10 w-10 items-center justify-center
-                overflow-hidden rounded-lg
-                border border-border bg-surface p-1
-                sm:h-11 sm:w-11
-                lg:h-12 lg:w-12
+                flex h-10 w-10 shrink-0 items-center justify-center
+                rounded-xl text-text-secondary
+                outline-none
+                transition-colors hover:bg-primary-light
+                hover:text-primary
+                focus:outline-none
+                lg:hidden
               "
             >
-              <Image
-                src="/images/logo.png"
-                alt="Coffee ERP"
-                width={60}
-                height={60}
-                priority
-                className="h-full w-full object-contain"
+              <Menu size={22} />
+            </button>
+          </div>
+
+          {/* Center: Desktop Search */}
+          <div className="mx-3 hidden min-w-0 flex-1 md:block lg:mx-6">
+            <div className="relative w-full max-w-2xl">
+              <Search
+                size={19}
+                className="
+                  absolute right-3 top-1/2
+                  -translate-y-1/2 text-text-muted
+                "
+              />
+
+              <input
+                type="search"
+                placeholder="ابحث في النظام..."
+                aria-label="البحث في النظام"
+                className="
+                  h-10 w-full rounded-xl
+                  border border-border bg-background
+                  pr-10 pl-4 text-sm text-foreground
+                  outline-none transition-all
+                  placeholder:text-text-muted
+                  focus:border-border-focus
+                  focus:ring-2 focus:ring-primary/10
+                "
               />
             </div>
           </div>
 
-          {/* System Name */}
-          <div className="hidden min-w-0 sm:block">
-            <h1
-              dir="ltr"
+          {/* Left: Actions and Profile */}
+          <div className="flex shrink-0 items-center gap-0.5 sm:gap-2 lg:gap-3">
+
+            {/* Mobile Search Button */}
+            <button
+              type="button"
+              onClick={handleSearchToggle}
+              aria-label={searchOpen ? "إغلاق البحث" : "فتح البحث"}
+              aria-expanded={searchOpen}
               className="
-                truncate text-base font-extrabold
-                tracking-[0.08em] leading-none text-primary
-                sm:text-lg sm:tracking-[0.1em]
-                lg:text-xl lg:tracking-[0.12em]
+                flex h-10 w-10 shrink-0 items-center justify-center
+                rounded-xl text-text-secondary
+                outline-none
+                transition-colors hover:bg-primary-light
+                hover:text-primary
+                focus:outline-none
+                md:hidden
               "
             >
-              Coffee
-            </h1>
-          </div>
-        </div>
+              {searchOpen ? (
+                <X size={21} />
+              ) : (
+                <Search size={21} />
+              )}
+            </button>
 
-        {/* Center: Desktop Search */}
-        <div className="mx-3 hidden w-full max-w-md md:block lg:mx-6">
-          <div className="relative">
-            <Search
-              size={19}
-              className="
-                absolute right-3 top-1/2
-                -translate-y-1/2 text-text-muted
-              "
-            />
+            {/* Notifications */}
+            <button
+              type="button"
+              onClick={handleNotificationsToggle}
+              aria-label="الإشعارات"
+              aria-expanded={notificationsOpen}
+              aria-haspopup="dialog"
+              title="الإشعارات"
+              className={`
+                flex h-10 w-10 shrink-0 items-center justify-center
+                rounded-xl
+                outline-none
+                transition-colors
+                focus:outline-none
+                ${
+                  notificationsOpen
+                    ? "bg-primary-light text-primary"
+                    : "text-text-secondary hover:bg-primary-light hover:text-primary"
+                }
+              `}
+            >
+              <Bell size={21} />
+            </button>
 
-            <input
-              type="search"
-              placeholder="ابحث في النظام..."
-              aria-label="البحث في النظام"
-              className="
-                h-10 w-full rounded-xl
-                border border-border bg-background
-                pr-10 pl-4 text-sm text-foreground
-                outline-none transition-all
-                placeholder:text-text-muted
-                focus:border-border-focus
-                focus:ring-2 focus:ring-primary/10
-              "
-            />
-          </div>
-        </div>
+            {/* Divider */}
+            <div className="mx-0.5 h-8 w-px shrink-0 bg-border sm:mx-1" />
 
-        {/* Left: Actions and Profile */}
-        <div className="flex shrink-0 items-center gap-1 sm:gap-2 lg:gap-3">
-          {/* Mobile Search Button */}
-          <button
-            type="button"
-            onClick={handleSearchToggle}
-            aria-label={
-              searchOpen ? "إغلاق البحث" : "فتح البحث"
-            }
-            aria-expanded={searchOpen}
-            className="
-              flex h-9 w-9 items-center justify-center
-              rounded-xl text-text-secondary
-              transition-colors hover:bg-primary-light
-              hover:text-primary
-              md:hidden
-            "
-          >
-            {searchOpen ? (
-              <X size={21} />
-            ) : (
-              <Search size={21} />
-            )}
-          </button>
-
-          {/* Notifications */}
-          <button
-            type="button"
-            onClick={() => setProfileOpen(false)}
-            aria-label="الإشعارات"
-            title="الإشعارات"
-            className="
-              relative flex h-9 w-9 items-center justify-center
-              rounded-xl text-text-secondary
-              transition-colors hover:bg-primary-light
-              hover:text-primary
-            "
-          >
-            <Bell size={21} />
-          </button>
-
-          <div className="mx-1 h-8 w-px bg-border" />
-
-          {/* User Profile */}
-          <div className="relative" ref={profileRef}>
+            {/* User Profile */}
             <button
               type="button"
               onClick={handleProfileToggle}
               aria-label="الملف الشخصي"
               aria-expanded={profileOpen}
-              aria-haspopup="true"
-              className="
-                flex items-center gap-2 rounded-xl
-                p-1.5 transition-colors
-                hover:bg-surface-secondary
-              "
+              aria-haspopup="dialog"
+              className={`
+                flex shrink-0 items-center gap-2
+                rounded-3xl border border-transparent
+                px-2 py-1.5
+                outline-none
+                transition-colors
+                focus:outline-none
+                ${
+                  profileOpen
+                    ? "border-border bg-accent-light"
+                    : "bg-accent-light hover:bg-accent-light"
+                }
+              `}
             >
+              {/* Avatar */}
               <div
                 className="
-                  flex h-9 w-9 items-center justify-center
-                  rounded-full bg-primary-light text-primary
+                  flex h-9 w-9 shrink-0 items-center justify-center
+                  rounded-full bg-surface text-primary
                 "
               >
                 <UserRound size={19} />
               </div>
 
-              <div className="hidden text-right sm:block">
+              {/* User Information */}
+              <div className="hidden min-w-0 text-right sm:block">
                 <p className="max-w-32 truncate text-sm font-semibold text-foreground">
                   {userLoading
                     ? "جارٍ التحميل..."
@@ -290,200 +270,71 @@ export default function DashboardHeader({
                     : "الحساب"}
                 </p>
               </div>
-
-              <ChevronDown
-                size={16}
-                className={`
-                  hidden text-text-muted transition-transform sm:block
-                  ${profileOpen ? "rotate-180" : ""}
-                `}
-              />
             </button>
+          </div>
+        </div>
 
-            {/* Profile Dropdown */}
-            {profileOpen && (
-              <div
+        {/* Mobile Search Dropdown */}
+        <div
+          className={`
+            absolute inset-x-0 top-full z-30
+            overflow-hidden rounded-b-2xl
+            border-b border-border
+            bg-surface shadow-dropdown
+            transition-all duration-300 ease-in-out
+            md:hidden
+            ${
+              searchOpen
+                ? "visible max-h-24 translate-y-0 opacity-100"
+                : "invisible max-h-0 -translate-y-2 opacity-0"
+            }
+          `}
+        >
+          <div className="px-4 py-4 sm:px-6">
+            <div className="relative">
+              <Search
+                size={19}
                 className="
-                  absolute left-0 top-full z-[60] mt-3
-                  w-[min(320px,calc(100vw-24px))]
-                  overflow-hidden rounded-xl
-                  border border-border bg-surface
-                  shadow-dropdown
+                  absolute right-3 top-1/2
+                  -translate-y-1/2 text-text-muted
                 "
-              >
-                {/* User Information */}
-                <div className="border-b border-border p-4">
-                  <div className="mb-3 flex items-center gap-3">
-                    <div
-                      className="
-                        flex h-11 w-11 shrink-0 items-center justify-center
-                        rounded-full bg-primary-light text-primary
-                      "
-                    >
-                      <UserRound size={22} />
-                    </div>
+              />
 
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-bold text-foreground">
-                        {user?.username || "المستخدم"}
-                      </p>
-
-                      <p className="truncate text-xs text-text-secondary">
-                        {user?.email || "لا يوجد بريد إلكتروني"}
-                      </p>
-                    </div>
-                  </div>
-
-                  {userLoading && (
-                    <p className="text-xs text-text-muted">
-                      جارٍ تحميل بيانات الحساب...
-                    </p>
-                  )}
-
-                  {profileError && (
-                    <p className="text-xs text-danger">
-                      {profileError}
-                    </p>
-                  )}
-
-                  {user && (
-                    <div className="space-y-3 rounded-lg bg-background p-3">
-                      <div className="flex justify-between gap-2 text-xs">
-                        <span className="text-text-muted">
-                          رقم المستخدم
-                        </span>
-                        <span className="font-medium text-foreground">
-                          {user.user_id}
-                        </span>
-                      </div>
-
-                      <div className="flex justify-between gap-2 text-xs">
-                        <span className="text-text-muted">
-                          رقم الشركة
-                        </span>
-                        <span className="font-medium text-foreground">
-                          {user.company_id}
-                        </span>
-                      </div>
-
-                      {user.employee_id !== null && (
-                        <div className="flex justify-between gap-2 text-xs">
-                          <span className="text-text-muted">
-                            رقم الموظف
-                          </span>
-                          <span className="font-medium text-foreground">
-                            {user.employee_id}
-                          </span>
-                        </div>
-                      )}
-
-                      <div className="flex justify-between gap-2 text-xs">
-                        <span className="text-text-muted">
-                          حالة الحساب
-                        </span>
-                        <span
-                          className={
-                            user.is_active
-                              ? "font-medium text-success"
-                              : "font-medium text-danger"
-                          }
-                        >
-                          {user.is_active ? "نشط" : "غير نشط"}
-                        </span>
-                      </div>
-
-                      <div className="flex justify-between gap-2 text-xs">
-                        <span className="text-text-muted">
-                          المصادقة الثنائية
-                        </span>
-                        <span className="font-medium text-foreground">
-                          {user.mfa_enabled
-                            ? "مفعّلة"
-                            : "غير مفعّلة"}
-                        </span>
-                      </div>
-
-                      {user.last_login_at && (
-                        <div className="flex justify-between gap-2 text-xs">
-                          <span className="text-text-muted">
-                            آخر تسجيل دخول
-                          </span>
-                          <span className="font-medium text-foreground">
-                            {new Date(
-                              user.last_login_at
-                            ).toLocaleString("ar")}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-
-                {/* Logout */}
-                <div className="p-2">
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    className="
-                      flex w-full items-center gap-3
-                      rounded-lg px-3 py-2.5
-                      text-sm font-medium text-danger
-                      transition-colors hover:bg-danger-light
-                    "
-                  >
-                    <LogOut size={18} />
-                    تسجيل الخروج
-                  </button>
-                </div>
-              </div>
-            )}
+              <input
+                type="search"
+                placeholder="ابحث في النظام..."
+                aria-label="البحث في النظام"
+                tabIndex={searchOpen ? 0 : -1}
+                className="
+                  h-11 w-full rounded-xl
+                  border border-border bg-background
+                  pr-10 pl-4 text-sm text-foreground
+                  outline-none transition-all
+                  placeholder:text-text-muted
+                  focus:border-border-focus
+                  focus:ring-2 focus:ring-primary/10
+                "
+              />
+            </div>
           </div>
         </div>
-      </div>
+      </header>
 
-      {/* Mobile Search Dropdown */}
-      <div
-        className={`
-          absolute inset-x-0 top-full z-30
-          overflow-hidden border-b border-border
-          bg-surface shadow-dropdown
-          transition-all duration-300 ease-in-out
-          md:hidden
-          ${
-            searchOpen
-              ? "visible max-h-24 translate-y-0 opacity-100"
-              : "invisible max-h-0 -translate-y-2 opacity-0"
-          }
-        `}
-      >
-        <div className="px-4 py-4 sm:px-6">
-          <div className="relative">
-            <Search
-              size={19}
-              className="
-                absolute right-3 top-1/2
-                -translate-y-1/2 text-text-muted
-              "
-            />
+      {/* Profile Modal */}
+      <ProfileModal
+        isOpen={profileOpen}
+        onClose={() => setProfileOpen(false)}
+        user={user}
+        userLoading={userLoading}
+        profileError={profileError}
+        onLogout={handleLogout}
+      />
 
-            <input
-              type="search"
-              placeholder="ابحث في النظام..."
-              aria-label="البحث في النظام"
-              tabIndex={searchOpen ? 0 : -1}
-              className="
-                h-11 w-full rounded-xl
-                border border-border bg-background
-                pr-10 pl-4 text-sm text-foreground
-                outline-none transition-all
-                placeholder:text-text-muted
-                focus:border-border-focus
-                focus:ring-2 focus:ring-primary/10
-              "
-            />
-          </div>
-        </div>
-      </div>
-    </header>
+      {/* Notifications Modal */}
+      <NotificationsModal
+        isOpen={notificationsOpen}
+        onClose={() => setNotificationsOpen(false)}
+      />
+    </>
   );
 }

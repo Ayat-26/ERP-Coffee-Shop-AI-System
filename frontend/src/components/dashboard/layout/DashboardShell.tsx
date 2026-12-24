@@ -1,7 +1,8 @@
-// frontend/src/components/dashboard/layout/DashboardShell.tsx
+
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { Suspense, useState, type ReactNode } from "react";
+
 import DashboardHeader from "@/components/dashboard/layout/DashboardHeader";
 import DashboardSidebar from "@/components/dashboard/layout/DashboardSidebar";
 
@@ -9,20 +10,52 @@ interface DashboardShellProps {
   children: ReactNode;
 }
 
-export default function DashboardShell({ children }: DashboardShellProps) {
+export default function DashboardShell({
+  children,
+}: DashboardShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
 
   return (
-    <div dir="rtl" className="min-h-screen bg-gray-50">
-      <DashboardHeader onMenuClick={() => setSidebarOpen((p) => !p)} />
-      
-      <DashboardSidebar 
-        isOpen={sidebarOpen} 
-        onClose={() => setSidebarOpen(false)} 
+    <div
+      dir="rtl"
+      className="min-h-screen bg-background font-sans text-foreground"
+    >
+      {/* Dashboard Header */}
+      <DashboardHeader
+        onMenuClick={() => setSidebarOpen((prev) => !prev)}
+        collapsed={collapsed}
       />
 
-      {/* تم تغيير الخلفية إلى bg-gray-50 هنا */}
-      <main className="min-h-[calc(100vh-72px)] min-w-0 bg-gray-50 pt-[72px] transition-[margin] duration-300 lg:mr-[260px]">
+      {/* Dashboard Sidebar */}
+      <Suspense fallback={null}>
+        <DashboardSidebar
+          isOpen={sidebarOpen}
+          collapsed={collapsed}
+          onToggleCollapsed={() => setCollapsed((prev) => !prev)}
+          onClose={() => setSidebarOpen(false)}
+        />
+      </Suspense>
+
+      {/* Main Content */}
+      <main
+        className={`
+          min-h-[calc(100vh-72px)]
+          min-w-0
+          px-4
+          pb-6
+          pt-24
+          font-sans
+          transition-[margin]
+          duration-300
+          ease-in-out
+          sm:px-6
+          sm:pb-8
+          lg:px-8
+          lg:pb-8
+          ${collapsed ? "lg:mr-[72px]" : "lg:mr-[260px]"}
+        `}
+      >
         {children}
       </main>
     </div>

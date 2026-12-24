@@ -11,30 +11,27 @@ class Addon extends Model
 {
     use HasFactory;
 
-    
     protected $table = 'erp.addons';
 
-  
     protected $primaryKey = 'addon_id';
 
     public $incrementing = true;
 
     protected $keyType = 'int';
 
-   
     public $timestamps = false;
 
-    
     protected $fillable = [
         'company_id',
         'addon_name',
+        'price',
         'is_active',
     ];
 
-   
     protected $casts = [
         'addon_id' => 'integer',
         'company_id' => 'integer',
+        'price' => 'decimal:4',
         'is_active' => 'boolean',
     ];
 

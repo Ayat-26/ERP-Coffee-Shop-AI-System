@@ -4,6 +4,7 @@ import type { InputHTMLAttributes } from "react";
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
   error?: string;
+  hideLabel?: boolean;
 }
 
 export default function Input({
@@ -11,15 +12,20 @@ export default function Input({
   error,
   id,
   className = "",
+  hideLabel = false,
   ...props
 }: InputProps) {
   const inputId = id ?? props.name;
 
   return (
-    <div className="w-full space-y-2">
+    <div className="w-full">
       <label
         htmlFor={inputId}
-        className="block text-sm font-medium text-foreground"
+        className={
+          hideLabel
+            ? "sr-only"
+            : "mb-2 block text-sm font-medium text-foreground"
+        }
       >
         {label}
       </label>
@@ -30,7 +36,7 @@ export default function Input({
         aria-invalid={Boolean(error)}
         aria-describedby={error ? `${inputId}-error` : undefined}
         className={`
-          w-full rounded-lg border bg-surface px-4 py-3
+          h-10 w-full rounded-lg border bg-surface px-4
           text-sm text-foreground outline-none
           placeholder:text-text-muted
           transition-colors
@@ -44,7 +50,7 @@ export default function Input({
       {error && (
         <p
           id={`${inputId}-error`}
-          className="text-xs text-danger"
+          className="mt-1.5 text-xs text-danger"
           role="alert"
         >
           {error}

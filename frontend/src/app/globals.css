@@ -2,45 +2,45 @@
 @import "tailwindcss";
 
 /* =========================================
-   Coffee ERP - Warm Coffee Design System
+   Coffee ERP - Elegant Coffee Design System
 ========================================= */
 
 :root {
   /* Brand Colors */
-  --primary: #70452D;
-  --primary-dark: #493024;
-  --primary-light: #F4E8D9;
+  --primary: #65432F;
+  --primary-dark: #3D2A20;
+  --primary-light: #F3EAE2;
 
   /* Backgrounds */
-  --background: #FBF8F3;
+  --background: #FDFCFB;
   --surface: #FFFFFF;
-  --surface-secondary: #F5EFE7;
+  --surface-secondary: #F5F4F2;
 
   /* Text */
   --foreground: #35271F;
-  --text-secondary: #78685C;
-  --text-muted: #A79789;
+  --text-secondary: #75685F;
+  --text-muted: #A39A92;
 
   /* Borders */
-  --border: #E8DDD0;
-  --border-focus: #A8754F;
+  --border: #EAE7E3;
+  --border-focus: #A87952;
 
   /* Accent Colors */
-  --accent: #A8754F;
-  --accent-light: #F5EBDD;
+  --accent: #A87952;
+  --accent-light: #f9f5f2;
 
   /* Status Colors */
-  --success: #477A5D;
-  --success-light: #EAF3EC;
+  --success: #47775B;
+  --success-light: #EDF4EF;
 
-  --warning: #B78337;
-  --warning-light: #FBF2DF;
+  --warning: #AE7934;
+  --warning-light: #FAF3E8;
 
-  --danger: #B9574D;
-  --danger-light: #F9EAE7;
+  --danger: #B65349;
+  --danger-light: #F9EEEC;
 
-  --info: #647F89;
-  --info-light: #EAF1F2;
+  --info: #637D86;
+  --info-light: #EEF2F3;
 
   /* Radius */
   --radius-sm: 6px;
@@ -49,8 +49,8 @@
   --radius-xl: 20px;
 
   /* Shadows */
-  --shadow-card: 0 2px 14px rgba(73, 48, 36, 0.06);
-  --shadow-dropdown: 0 8px 26px rgba(73, 48, 36, 0.12);
+  --shadow-card: 0 2px 12px rgba(53, 39, 31, 0.045);
+  --shadow-dropdown: 0 8px 26px rgba(53, 39, 31, 0.12);
 }
 
 /* =========================================
@@ -58,23 +58,30 @@
 ========================================= */
 
 @theme inline {
+  /* Brand Colors */
   --color-primary: var(--primary);
   --color-primary-dark: var(--primary-dark);
   --color-primary-light: var(--primary-light);
 
+  /* Backgrounds */
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-surface-secondary: var(--surface-secondary);
 
+  /* Text */
   --color-foreground: var(--foreground);
   --color-text-secondary: var(--text-secondary);
   --color-text-muted: var(--text-muted);
 
+  /* Borders */
   --color-border: var(--border);
+  --color-border-focus: var(--border-focus);
 
+  /* Accent */
   --color-accent: var(--accent);
   --color-accent-light: var(--accent-light);
 
+  /* Status */
   --color-success: var(--success);
   --color-success-light: var(--success-light);
 
@@ -87,36 +94,56 @@
   --color-info: var(--info);
   --color-info-light: var(--info-light);
 
+  /* Typography */
   --font-sans: var(--font-app);
 
-  --radius-sm: var(--radius-sm);
-  --radius-md: var(--radius-md);
-  --radius-lg: var(--radius-lg);
-  --radius-xl: var(--radius-xl);
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
 }
 
 /* =========================================
-   Global Styles
+   Global Reset
 ========================================= */
 
 * {
   box-sizing: border-box;
 }
 
+/* =========================================
+   Global Typography - Cairo
+========================================= */
+
 html {
   direction: rtl;
   scroll-behavior: smooth;
+  font-family: var(--font-app), sans-serif;
 }
 
 body {
   min-height: 100vh;
+  max-width: 100%;
+  margin: 0;
+
   background: var(--background);
   color: var(--foreground);
+
   font-family: var(--font-app), sans-serif;
   font-size: 14px;
+  font-weight: 400;
   line-height: 1.7;
+
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Apply Cairo to all elements */
+
+body,
+body * {
+  font-family: var(--font-app), sans-serif;
 }
 
 /* =========================================
@@ -140,6 +167,7 @@ input,
 textarea,
 select {
   font: inherit;
+  color: inherit;
 }
 
 button {
@@ -150,16 +178,14 @@ button:disabled {
   cursor: not-allowed;
 }
 
-input,
-textarea,
-select {
-  color: var(--foreground);
-}
-
 input::placeholder,
 textarea::placeholder {
   color: var(--text-muted);
 }
+
+/* =========================================
+   Focus States
+========================================= */
 
 :focus-visible {
   outline: 2px solid var(--border-focus);
@@ -182,48 +208,14 @@ a {
 
 /* =========================================
    Scrollbar
+   Hide scrollbar while preserving scrolling
 ========================================= */
 
-* {
-  scrollbar-width: thin;
-  scrollbar-color: #D8C6B4 transparent;
-}
-
-::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #D8C6B4;
-  border-radius: 10px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #B99A7E;
-}
-
-
-/* =========================================
-   Hide All Scrollbars - Coffee ERP
-   Keep scrolling functionality enabled
-========================================= */
-
-/* Firefox */
 * {
   scrollbar-width: none !important;
-}
-
-/* Internet Explorer and old Edge */
-* {
   -ms-overflow-style: none !important;
 }
 
-/* Chrome, Safari, Edge and other WebKit browsers */
 *::-webkit-scrollbar {
   display: none !important;
   width: 0 !important;
@@ -231,14 +223,16 @@ a {
   background: transparent !important;
 }
 
-/* Prevent unwanted horizontal scrolling */
+/* =========================================
+   Prevent Horizontal Overflow
+========================================= */
+
 html,
 body {
   max-width: 100%;
   overflow-x: hidden;
 }
 
-/* Keep the application within the viewport */
 #__next {
   max-width: 100%;
   overflow-x: hidden;
