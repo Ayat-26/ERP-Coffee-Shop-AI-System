@@ -18,25 +18,27 @@ class ProductionWorkOrder extends Model
 
     public $timestamps = false;
 
-    protected $fillable = [
-        'branch_id',
-        'work_order_no',
-        'recipe_id',
-        'planned_quantity',
-        'actual_quantity',
-        'source_warehouse_id',
-        'output_warehouse_id',
-        'status',
-        'planned_start',
-        'completed_at',
-        'created_by',
-        'approved_by',
-    ];
+protected $fillable = [
+    'company_id',
+    'branch_id',
+    'work_order_no',
+    'recipe_id',
+    'planned_quantity',
+    'actual_quantity',
+    'source_warehouse_id',
+    'output_warehouse_id',
+    'status',
+    'planned_start',
+    'completed_at',
+    'created_by',
+    'approved_by',
+];
 
     protected $casts = [
         'work_order_id'      => 'integer',
         'branch_id'          => 'integer',
         'recipe_id'          => 'integer',
+        'company_id' => 'integer',
         'planned_quantity'   => 'decimal:4',
         'actual_quantity'    => 'decimal:4',
         'source_warehouse_id'=> 'integer',
@@ -121,13 +123,17 @@ class ProductionWorkOrder extends Model
         );
     }
 
-    public function wastage(): HasMany
-    {
-        return $this->hasMany(
-            ProductionWastage::class,
-            'work_order_id',
-            'work_order_id'
-        );
-    }
-    
+    public function wastages(): HasMany
+{
+    return $this->hasMany(
+        ProductionWastage::class,
+        'work_order_id',
+        'work_order_id'
+    );
+}
+
+public function company(): BelongsTo
+{
+    return $this->belongsTo(Company::class, 'company_id', 'company_id');
+}
 }

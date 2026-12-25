@@ -83,7 +83,7 @@ export default function DashboardSidebar({
           fixed right-0 top-0 z-[60]
           flex h-dvh
           flex-col overflow-hidden
-          rounded-l-4xl
+          rounded-l-3xl
           border-l border-white/10
           bg-primary-dark
           shadow-xl

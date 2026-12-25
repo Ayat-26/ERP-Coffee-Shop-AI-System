@@ -14,8 +14,8 @@ import ProductsTable from "@/components/dashboard/products/ProductsTable";
 import ProductDialog from "@/components/dashboard/products/ProductDialog";
 
 import Button from "@/components/ui/Button";
-import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
+import SearchInput from "@/components/dashboard/shared/SearchInput";
 
 import { useProducts } from "@/hooks/useProducts";
 
@@ -246,23 +246,19 @@ export default function ProductsPage() {
           {/* Filters */}
           <TableFilters title="قائمة المنتجات">
             {/* Search */}
-            <div className="w-full lg:max-w-sm">
-              <Input
-                id="product-search"
-                name="search"
-                type="search"
-                label="البحث عن منتج"
-                hideLabel
-                value={filters.search ?? ""}
-                onChange={(event) =>
-                  updateFilters({
-                    search: event.target.value,
-                    page: 1,
-                  })
-                }
-                placeholder="ابحث باسم المنتج أو رمزه..."
-              />
-            </div>
+           <div className="w-full lg:max-w-sm">
+  <SearchInput
+    value={filters.search ?? ""}
+    onChange={(value) =>
+      updateFilters({
+        search: value,
+        page: 1,
+      })
+    }
+    placeholder="ابحث باسم المنتج أو رمزه..."
+    label="البحث عن منتج"
+  />
+</div>
 
             {/* Status Filter */}
             <div className="w-full sm:w-40">

@@ -12,6 +12,8 @@ import ConfirmDialog from "@/components/dashboard/shared/ConfirmDialog";
 import CategoriesStats from "@/components/dashboard/categories/CategoriesStats";
 import CategoriesTable from "@/components/dashboard/categories/CategoriesTable";
 import CategoryDialog from "@/components/dashboard/categories/CategoryDialog";
+import SearchInput from "@/components/dashboard/shared/SearchInput";
+
 
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
@@ -243,24 +245,19 @@ export default function CategoriesPage() {
            
           >
             {/* Search */}
-            <div className="w-full lg:max-w-sm">
-              <Input
-                id="category-search"
-                name="search"
-                type="search"
-                label="البحث عن تصنيف"
-                hideLabel
-                value={filters.search ?? ""}
-                onChange={(event) =>
-                  updateFilters({
-                    search: event.target.value,
-                    page: 1,
-                  })
-                }
-                placeholder="ابحث باسم التصنيف..."
-              />
-            </div>
-
+           <div className="w-full lg:max-w-sm">
+  <SearchInput
+    value={filters.search ?? ""}
+    onChange={(value) =>
+      updateFilters({
+        search: value,
+        page: 1,
+      })
+    }
+    placeholder="ابحث باسم التصنيف..."
+    label="البحث عن تصنيف"
+  />
+</div>
             {/* Status Filter */}
             <div className="w-full sm:w-44">
               <Select

@@ -12,6 +12,8 @@ import ConfirmDialog from "@/components/dashboard/shared/ConfirmDialog";
 import IngredientsStats from "@/components/dashboard/ingredients/IngredientsStats";
 import IngredientsTable from "@/components/dashboard/ingredients/IngredientsTable";
 import IngredientDialog from "@/components/dashboard/ingredients/IngredientDialog";
+import SearchInput from "@/components/dashboard/shared/SearchInput";
+
 
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
@@ -239,23 +241,19 @@ export default function IngredientsPage() {
           {/* Filters */}
           <TableFilters title="قائمة المكونات">
             {/* Search */}
-            <div className="w-full lg:max-w-sm">
-              <Input
-                id="ingredient-search"
-                name="search"
-                type="search"
-                label="البحث عن مكون"
-                hideLabel
-                value={filters.search ?? ""}
-                onChange={(event) =>
-                  updateFilters({
-                    search: event.target.value,
-                    page: 1,
-                  })
-                }
-                placeholder="ابحث باسم المكون أو رمزه..."
-              />
-            </div>
+           <div className="w-full lg:max-w-sm">
+  <SearchInput
+    value={filters.search ?? ""}
+    onChange={(value) =>
+      updateFilters({
+        search: value,
+        page: 1,
+      })
+    }
+    placeholder="ابحث باسم المكون أو رمزه..."
+    label="البحث عن مكون"
+  />
+</div>
 
             {/* Status Filter */}
             <div className="w-full sm:w-44">

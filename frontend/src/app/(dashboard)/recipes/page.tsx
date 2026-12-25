@@ -8,6 +8,8 @@ import PageHeader from "@/components/dashboard/shared/PageHeader";
 import TableFilters from "@/components/dashboard/shared/TableFilters";
 import LoadingState from "@/components/dashboard/shared/LoadingState";
 import ConfirmDialog from "@/components/dashboard/shared/ConfirmDialog";
+import SearchInput from "@/components/dashboard/shared/SearchInput";
+
 
 import RecipesStats from "@/components/dashboard/recipes/RecipesStats";
 import RecipesTable from "@/components/dashboard/recipes/RecipesTable";
@@ -238,22 +240,18 @@ export default function RecipesPage() {
           <TableFilters title="قائمة الوصفات">
             {/* Search */}
             <div className="w-full lg:max-w-sm">
-              <Input
-                id="recipe-search"
-                name="search"
-                type="search"
-                label="البحث عن وصفة"
-                hideLabel
-                value={filters.search ?? ""}
-                onChange={(event) =>
-                  updateFilters({
-                    search: event.target.value,
-                    page: 1,
-                  })
-                }
-                placeholder="ابحث باسم المنتج..."
-              />
-            </div>
+             <SearchInput
+               value={filters.search ?? ""}
+               onChange={(value) =>
+                 updateFilters({
+                   search: value,
+                   page: 1,
+                 })
+               }
+               placeholder="ابحث باسم المنتج  ..."
+               label="البحث عن منتج"
+             />
+           </div>
 
             {/* Status Filter */}
             <div className="w-full sm:w-44">

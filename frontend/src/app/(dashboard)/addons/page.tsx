@@ -12,6 +12,8 @@ import ConfirmDialog from "@/components/dashboard/shared/ConfirmDialog";
 import AddonsStats from "@/components/dashboard/addons/AddonsStats";
 import AddonsTable from "@/components/dashboard/addons/AddonsTable";
 import AddonDialog from "@/components/dashboard/addons/AddonDialog";
+import SearchInput from "@/components/dashboard/shared/SearchInput";
+
 
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
@@ -236,24 +238,19 @@ export default function AddonsPage() {
           {/* Filters */}
           <TableFilters title="قائمة الإضافات">
             {/* Search */}
-            <div className="w-full lg:max-w-sm">
-              <Input
-                id="addon-search"
-                name="search"
-                type="search"
-                label="البحث عن إضافة"
-                hideLabel
-                value={filters.search ?? ""}
-                onChange={(event) =>
-                  updateFilters({
-                    search: event.target.value,
-                    page: 1,
-                  })
-                }
-                placeholder="ابحث باسم الإضافة..."
-              />
-            </div>
-
+          <div className="w-full lg:max-w-sm">
+  <SearchInput
+    value={filters.search ?? ""}
+    onChange={(value) =>
+      updateFilters({
+        search: value,
+        page: 1,
+      })
+    }
+    placeholder="ابحث باسم الإضافة..."
+    label="البحث عن إضافة"
+  />
+</div>
             {/* Status Filter */}
             <div className="w-full sm:w-44">
               <Select

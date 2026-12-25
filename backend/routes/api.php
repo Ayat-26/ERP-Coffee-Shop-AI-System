@@ -26,6 +26,10 @@ use App\Http\Controllers\Api\V1\Recipe\ProductionController;
 
 use App\Http\Controllers\Api\V1\Inventory\UnitOfMeasureController;
 
+use App\Http\Controllers\Api\V1\Recipe\ProductionWorkOrderController;
+use App\Http\Controllers\Api\V1\Branch\BranchController;
+use App\Http\Controllers\Api\V1\Inventory\WarehouseController;
+
 /*
 |--------------------------------------------------------------------------
 | API Routes - Coffee ERP
@@ -532,6 +536,8 @@ Route::prefix('v1/recipes')
 
     });
 
+
+
 // =========================================================
 // الإنتاج (Production) - محمية
 // =========================================================
@@ -539,10 +545,56 @@ Route::prefix('v1/production')
     ->middleware('auth:sanctum')
     ->group(function () {
 
-        // معاينة احتياجات الإنتاج دون خصم المخزون
+        // معاينة احتياجات الإنتاج
         Route::post('/preview', [
             ProductionController::class,
             'preview',
         ]);
 
+        // عرض أوامر الإنتاج
+        Route::get('/work-orders', [
+            ProductionWorkOrderController::class,
+            'index',
+        ]);
+
+        // إنشاء أمر إنتاج جديد
+        Route::post('/work-orders', [
+            ProductionWorkOrderController::class,
+            'store',
+        ]);
+
+
+Route::patch('/work-orders/{workOrder}/approve', [
+    ProductionWorkOrderController::class,
+    'approve',
+]);
+
+    });
+
+
+// =========================================================
+// الفروع المتاحة للمستخدم - محمية
+// =========================================================
+Route::prefix('v1/branches')
+    ->middleware('auth:sanctum')
+    ->group(function () {
+
+        Route::get('/available-for-transactions', [
+            BranchController::class,
+            'availableForTransactions',
+        ]);
+    });
+
+
+// =========================================================
+// المستودعات - محمية
+// =========================================================
+Route::prefix('v1/warehouses')
+    ->middleware('auth:sanctum')
+    ->group(function () {
+
+        Route::get('/', [
+            WarehouseController::class,
+            'index',
+        ]);
     });

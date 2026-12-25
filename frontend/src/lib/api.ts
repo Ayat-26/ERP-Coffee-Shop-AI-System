@@ -1,5 +1,6 @@
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
+const API_TIMEOUT = 15_000;
 
 function getXsrfToken(): string {
   if (typeof document === "undefined") {
@@ -29,6 +30,7 @@ export async function apiRequest<T>(
   }
 
   const method = options.method ?? "GET";
+
   const headers: Record<string, string> = {
     Accept: "application/json",
   };
@@ -45,23 +47,42 @@ export async function apiRequest<T>(
     }
   }
 
-  const response = await fetch(`${API_URL}${endpoint}`, {
-    method,
-    headers,
-    credentials: "include",
-    body:
-      options.body !== undefined
-        ? JSON.stringify(options.body)
-        : undefined,
-  });
+  const controller = new AbortController();
 
-  const data = await response.json().catch(() => null);
+  const timeoutId = setTimeout(() => {
+    controller.abort();
+  }, API_TIMEOUT);
 
-  if (!response.ok) {
-    throw new Error(
-      data?.message || "حدث خطأ أثناء الاتصال بالخادم."
-    );
+  try {
+    const response = await fetch(`${API_URL}${endpoint}`, {
+      method,
+      headers,
+      credentials: "include",
+      body:
+        options.body !== undefined
+          ? JSON.stringify(options.body)
+          : undefined,
+      signal: controller.signal,
+    });
+
+    const data = await response.json().catch(() => null);
+
+    if (!response.ok) {
+      throw new Error(
+        data?.message || "حدث خطأ أثناء الاتصال بالخادم."
+      );
+    }
+
+    return data as T;
+  } catch (err: unknown) {
+    if (err instanceof Error && err.name === "AbortError") {
+      throw new Error(
+        "انتهت مهلة الاتصال بالخادم بعد 15 ثانية. تحقق من استجابة الخادم."
+      );
+    }
+
+    throw err;
+  } finally {
+    clearTimeout(timeoutId);
   }
-
-  return data as T;
 }

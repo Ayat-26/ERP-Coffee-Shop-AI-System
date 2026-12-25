@@ -52,15 +52,15 @@ export default function SearchInput({
           </svg>
         </span>
 
-        <input
-          id={id}
-          type="search"
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          placeholder={placeholder}
-          disabled={disabled}
-          className="h-11 w-full rounded-md border border-border bg-surface py-2 pe-10 ps-10 text-sm text-foreground outline-none transition-colors placeholder:text-text-muted focus:border-border-focus focus:ring-2 focus:ring-primary/10 disabled:cursor-not-allowed disabled:bg-surface-secondary"
-        />
+      <input
+  id={id}
+  type="text"
+  value={value}
+  onChange={(event) => onChange(event.target.value)}
+  placeholder={placeholder}
+  disabled={disabled}
+  className="h-10 w-full rounded-lg border border-border bg-surface py-2 pe-10 ps-10 text-sm text-foreground outline-none transition-colors placeholder:text-text-muted focus:border-border-focus focus:ring-2 focus:ring-primary/10 disabled:cursor-not-allowed disabled:bg-surface-secondary"
+/>
 
         {value && !disabled && (
           <button

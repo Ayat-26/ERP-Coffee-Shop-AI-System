@@ -12,6 +12,8 @@ import ConfirmDialog from "@/components/dashboard/shared/ConfirmDialog";
 import ProductModifiersStats from "@/components/dashboard/product-modifiers/ProductModifiersStats";
 import ProductModifiersTable from "@/components/dashboard/product-modifiers/ProductModifiersTable";
 import ProductModifierDialog from "@/components/dashboard/product-modifiers/ProductModifierDialog";
+import SearchInput from "@/components/dashboard/shared/SearchInput";
+
 
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
@@ -276,23 +278,19 @@ export default function ProductModifiersPage() {
           {/* Filters */}
           <TableFilters title="قائمة معدّلات المنتجات">
             {/* Search */}
-            <div className="w-full lg:max-w-sm">
-              <Input
-                id="modifier-search"
-                name="search"
-                type="search"
-                label="البحث عن معدّل"
-                hideLabel
-                value={filters.search ?? ""}
-                onChange={(event) =>
-                  updateFilters({
-                    search: event.target.value,
-                    page: 1,
-                  })
-                }
-                placeholder="ابحث باسم المعدّل..."
-              />
-            </div>
+           <div className="w-full lg:max-w-sm">
+  <SearchInput
+    value={filters.search ?? ""}
+    onChange={(value) =>
+      updateFilters({
+        search: value,
+        page: 1,
+      })
+    }
+    placeholder="ابحث باسم المعدّل..."
+    label="البحث عن معدّل"
+  />
+</div>
 
             {/* Status Filter */}
             <div className="w-full sm:w-44">
