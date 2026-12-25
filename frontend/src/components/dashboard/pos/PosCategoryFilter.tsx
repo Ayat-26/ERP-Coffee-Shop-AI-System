@@ -19,22 +19,21 @@ export default function PosCategoryFilter({
     selectedCategoryId === categoryId;
 
   return (
-    <section className="min-w-0 space-y-3">
-      <p className="text-sm font-semibold text-foreground">
-        تصنيف المنتجات
-      </p>
+    <section className="min-w-0 space-y-2">
+    
 
-      <div
-        className="flex min-w-0 gap-2 overflow-x-auto pb-2"
-        role="group"
-        aria-label="تصفية المنتجات حسب التصنيف"
-      >
+<div
+  className="flex min-w-0 items-center gap-3 overflow-x-auto overflow-y-hidden px-1 pb-2 pt-2"
+  role="group"
+  aria-label="تصفية المنتجات حسب التصنيف"
+  style={{ scrollbarWidth: "thin" }}
+>
         <Button
           type="button"
-          variant={isSelected(null) ? "primary" : "filter"}
+          variant={isSelected(null) ? "filterActive" : "filter"}
           aria-pressed={isSelected(null)}
           onClick={() => onChange(null)}
-          className="h-9 px-4 text-xs"
+         className="!h-8 !rounded-lg !px-3 !text-xs !font-medium"
         >
           جميع المنتجات
         </Button>
@@ -46,10 +45,10 @@ export default function PosCategoryFilter({
             <Button
               key={category.category_id}
               type="button"
-              variant={selected ? "primary" : "filter"}
+              variant={selected ? "filterActive" : "filter"}
               aria-pressed={selected}
               onClick={() => onChange(category.category_id)}
-              className="h-9 px-4 text-xs"
+              className="!h-8 !rounded-lg !px-3 !text-xs !font-medium"
             >
               {category.category_name}
             </Button>

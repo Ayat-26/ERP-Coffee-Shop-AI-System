@@ -4,7 +4,14 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   children: ReactNode;
   loading?: boolean;
   fullWidth?: boolean;
-  variant?: "primary" | "danger" | "filter" | "add" | "sidebar" | "sidebarActive";
+  variant?:
+  | "primary"
+  | "danger"
+  | "filter"
+  | "filterActive"
+  | "add"
+  | "sidebar"
+  | "sidebarActive";
 }
 
 export default function Button({
@@ -33,17 +40,27 @@ export default function Button({
       focus:ring-danger
     `,
 
-    filter: `
-      !border
-      !border-border
-      !bg-surface
-      !text-foreground
-      shadow-none
-      hover:!border-accent
-      hover:!bg-surface-secondary
-      hover:!text-foreground
-      focus:ring-accent
-    `,
+filter: `
+  !border-0
+  !bg-surface-secondary
+  !text-text-secondary
+  shadow-none
+  hover:!border-0
+  hover:!bg-primary-light
+  hover:!text-primary
+  focus:ring-primary/30
+`,
+
+filterActive: `
+  !border-0
+  !bg-primary
+  !text-white
+  shadow-sm
+  hover:!border-0
+  hover:!bg-primary-dark
+  hover:!text-white
+  focus:ring-primary/30
+`,
 
     add: `
       !border
