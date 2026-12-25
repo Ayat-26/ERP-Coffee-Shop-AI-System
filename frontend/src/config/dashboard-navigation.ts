@@ -29,9 +29,9 @@ export const dashboardSections: NavSection[] = [
     icon: ShoppingCart,
     items: [
       { title: "الطلبات", href: "/dashboard/orders", icon: Receipt },
+      { title: "نقطة البيع", href: "/pos", icon: ShoppingCart },
       { title: "المدفوعات", href: "/dashboard/payments", icon: CreditCard },
-      { title: "جلسات نقاط البيع", href: "/dashboard/pos-sessions", icon: ShoppingCart },
-      { title: "أجهزة نقاط البيع", href: "/dashboard/pos-terminals", icon: CreditCard },
+      { title: "أجهزة نقاط البيع", href: "/pos-terminals", icon: CreditCard },
       { title: "الورديات", href: "/dashboard/shifts", icon: Wallet },
       { title: "طاولات المقهى", href: "/dashboard/cafe-tables", icon: Coffee },
       { title: "الحجوزات", href: "/dashboard/reservations", icon: CalendarCheck },

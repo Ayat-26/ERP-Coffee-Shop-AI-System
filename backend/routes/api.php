@@ -30,6 +30,13 @@ use App\Http\Controllers\Api\V1\Recipe\ProductionWorkOrderController;
 use App\Http\Controllers\Api\V1\Branch\BranchController;
 use App\Http\Controllers\Api\V1\Inventory\WarehouseController;
 
+use App\Http\Controllers\Api\V1\POS\PosTerminalController;
+
+use App\Http\Controllers\Api\V1\POS\POSSessionController;
+use App\Http\Controllers\Api\V1\POS\PosProductController;
+use App\Http\Controllers\Api\V1\POS\PosOrderController;
+use App\Http\Controllers\Api\V1\POS\PosPaymentController;
+use App\Http\Controllers\Api\V1\POS\PosOrderStatusController;
 /*
 |--------------------------------------------------------------------------
 | API Routes - Coffee ERP
@@ -597,4 +604,134 @@ Route::prefix('v1/warehouses')
             WarehouseController::class,
             'index',
         ]);
+
+        
     });
+// =========================================================
+// نقاط البيع (POS Terminals) - محمية
+// =========================================================
+
+Route::prefix('v1/pos/terminals')
+    ->middleware('auth:sanctum')
+    ->group(function () {
+        // عرض جميع أجهزة نقاط البيع
+        Route::get('/', [
+            PosTerminalController::class,
+            'index',
+        ]);
+
+        // إضافة جهاز جديد
+        Route::post('/', [
+            PosTerminalController::class,
+            'store',
+        ]);
+
+        // عرض تفاصيل جهاز
+        Route::get('/{terminalId}', [
+            PosTerminalController::class,
+            'show',
+        ]);
+
+        // تعديل بيانات جهاز
+        Route::put('/{terminalId}', [
+            PosTerminalController::class,
+            'update',
+        ]);
+
+        // تفعيل أو تعطيل جهاز
+        Route::patch('/{terminalId}/toggle-status', [
+            PosTerminalController::class,
+            'toggleStatus',
+        ]);
+
+        // حذف جهاز
+        Route::delete('/{terminalId}', [
+            PosTerminalController::class,
+            'destroy',
+        ]);
+    });
+
+
+
+// =========================================================
+// جلسات نقاط البيع (POS Sessions) - محمية
+// =========================================================
+Route::prefix('v1/pos/sessions')
+    ->middleware('auth:sanctum')
+    ->group(function () {
+
+        Route::get('/', [
+            POSSessionController::class,
+            'index',
+        ]);
+
+        Route::post('/', [
+            POSSessionController::class,
+            'store',
+        ]);
+
+        Route::patch('/{sessionId}/close', [
+            POSSessionController::class,
+            'close',
+        ])->whereNumber('sessionId');
+
+    });
+
+
+// =========================================================
+// منتجات نقطة البيع (POS Products) - محمية
+// =========================================================
+Route::prefix('v1/pos/products')
+    ->middleware('auth:sanctum')
+    ->group(function () {
+
+        Route::get('/', [
+            PosProductController::class,
+            'index',
+        ]);
+
+    });
+
+
+// =========================================================
+// طلبات نقطة البيع (POS Orders) - محمية
+// =========================================================
+Route::prefix('v1/pos/orders')
+    ->middleware('auth:sanctum')
+    ->group(function () {
+
+        Route::get('/', [
+            PosOrderController::class,
+            'index',
+        ]);
+
+        Route::post('/', [
+            PosOrderController::class,
+            'store',
+        ]);
+
+        Route::get('/{orderId}', [
+            PosOrderController::class,
+            'show',
+        ])->whereNumber('orderId');
+                // تغيير حالة طلب نقطة البيع
+        Route::patch('/{orderId}/status', [
+            PosOrderStatusController::class,
+            'update',
+        ])->whereNumber('orderId');
+
+    });
+
+
+    Route::prefix('v1/pos/orders')->middleware('auth:sanctum')->group(function () {
+    Route::get('/', [PosOrderController::class, 'index']);
+    Route::post('/', [PosOrderController::class, 'store']);
+
+    Route::post('/{orderId}/payments', [
+        PosPaymentController::class,
+        'store'
+    ])->whereNumber('orderId');
+
+    Route::get('/{orderId}', [PosOrderController::class, 'show'])
+        ->whereNumber('orderId');
+});

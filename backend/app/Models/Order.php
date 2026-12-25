@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
+
 class Order extends Model
 {
     protected $table = 'erp.orders';
@@ -145,4 +146,6 @@ public function delivery(): HasOne
 {
     return $this->hasOne(Delivery::class, 'order_id', 'order_id');
 }
+
+
 }

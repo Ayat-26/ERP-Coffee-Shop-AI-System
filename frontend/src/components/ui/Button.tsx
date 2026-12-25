@@ -1,11 +1,10 @@
-
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   children: ReactNode;
   loading?: boolean;
   fullWidth?: boolean;
-  variant?: "primary" | "danger" | "filter" | "sidebar" | "sidebarActive";
+  variant?: "primary" | "danger" | "filter" | "add" | "sidebar" | "sidebarActive";
 }
 
 export default function Button({
@@ -44,6 +43,19 @@ export default function Button({
       hover:!bg-surface-secondary
       hover:!text-foreground
       focus:ring-accent
+    `,
+
+    add: `
+      !border
+      !border-primary/15
+      !bg-background
+      !text-primary
+      hover:!border-primary/30
+      hover:!bg-primary/10
+      hover:!text-primary-dark
+      hover:shadow
+      active:scale-95
+      focus:ring-primary
     `,
 
     sidebar: `
@@ -85,7 +97,7 @@ export default function Button({
         text-sm
         font-semibold
         leading-none
-        transition-colors
+        transition-all
         duration-200
         focus:outline-none
         focus:ring-2
