@@ -101,7 +101,6 @@ export default function IngredientDialog({
         onClose={handleClose}
         onSubmit={handleSubmit}
         title="تفاصيل المكون"
-        description="عرض المعلومات الأساسية للمكون."
         cancelLabel="إغلاق"
         showSubmit={false}
         size="md"
@@ -194,11 +193,7 @@ export default function IngredientDialog({
       onClose={handleClose}
       onSubmit={handleSubmit}
       title={isEdit ? "تعديل المكون" : "إضافة مكون جديد"}
-      description={
-        isEdit
-          ? "قم بتحديث بيانات المكون ثم احفظ التغييرات."
-          : "أدخل بيانات المكون الجديد."
-      }
+     
       submitLabel={isEdit ? "حفظ التعديلات" : "إضافة المكون"}
       loadingLabel="جارٍ الحفظ..."
       loading={submitting}

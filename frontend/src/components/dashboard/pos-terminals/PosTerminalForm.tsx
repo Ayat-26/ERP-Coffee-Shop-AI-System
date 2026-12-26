@@ -6,11 +6,18 @@ import Select from "@/components/ui/Select";
 import Checkbox from "@/components/ui/Checkbox";
 
 import type { Branch } from "@/types/branch";
-import type { PosTerminalFormValues } from "@/types/pos-terminal";
+
+import type {
+  PosTerminalFormValues,
+  CashRegisterOption,
+} from "@/types/pos-terminal";
 
 interface PosTerminalFormProps {
   values: PosTerminalFormValues;
   branches: Branch[];
+  cashRegisters: CashRegisterOption[];
+  cashRegistersLoading: boolean;
+  cashRegistersError?: string;
   disabled?: boolean;
   readOnly?: boolean;
   onChange: (
@@ -22,14 +29,20 @@ interface PosTerminalFormProps {
 export default function PosTerminalForm({
   values,
   branches,
+  cashRegisters,
+  cashRegistersLoading,
+  cashRegistersError = "",
   disabled = false,
   readOnly = false,
   onChange,
 }: PosTerminalFormProps) {
   const isDisabled = disabled || readOnly;
 
+  const hasBranch = Boolean(values.branch_id);
+
   return (
     <div className="space-y-4">
+      {/* اختيار الفرع */}
       <Select
         name="branch_id"
         label="الفرع"
@@ -46,6 +59,59 @@ export default function PosTerminalForm({
         disabled={isDisabled}
       />
 
+      {/* اختيار درج الصندوق التابع للفرع */}
+      <Select
+        name="cash_register_id"
+        label="درج الصندوق"
+        value={values.cash_register_id}
+        onChange={(event) =>
+          onChange("cash_register_id", event.target.value)
+        }
+        options={cashRegisters.map((register) => ({
+          label: `${register.register_name} (${register.register_code})`,
+          value: String(register.cash_register_id),
+        }))}
+        placeholder={
+          !hasBranch
+            ? "اختر الفرع أولاً"
+            : cashRegistersLoading
+              ? "جارٍ تحميل أدراج الصندوق..."
+              : "اختر درج الصندوق"
+        }
+        required
+        disabled={
+          isDisabled ||
+          !hasBranch ||
+          cashRegistersLoading ||
+          cashRegisters.length === 0
+        }
+      />
+
+      {cashRegistersLoading && (
+        <p className="text-xs text-text-muted">
+          جارٍ تحميل أدراج الصندوق التابعة للفرع...
+        </p>
+      )}
+
+      {!cashRegistersLoading && cashRegistersError && (
+        <p
+          role="alert"
+          className="text-xs text-danger"
+        >
+          {cashRegistersError}
+        </p>
+      )}
+
+      {!cashRegistersLoading &&
+        !cashRegistersError &&
+        hasBranch &&
+        cashRegisters.length === 0 && (
+          <p className="text-xs text-warning">
+            لا توجد أدراج صندوق نشطة مرتبطة بهذا الفرع.
+          </p>
+        )}
+
+      {/* اسم الجهاز */}
       <Input
         name="terminal_name"
         label="اسم الجهاز"
@@ -60,6 +126,7 @@ export default function PosTerminalForm({
         disabled={isDisabled}
       />
 
+      {/* رمز الجهاز */}
       <Input
         name="terminal_code"
         label="رمز الجهاز"
@@ -74,6 +141,7 @@ export default function PosTerminalForm({
         disabled={isDisabled}
       />
 
+      {/* الرقم التسلسلي */}
       <Input
         name="device_serial"
         label="الرقم التسلسلي"
@@ -87,6 +155,7 @@ export default function PosTerminalForm({
         disabled={isDisabled}
       />
 
+      {/* حالة الجهاز */}
       <Checkbox
         name="is_active"
         label="الجهاز نشط"

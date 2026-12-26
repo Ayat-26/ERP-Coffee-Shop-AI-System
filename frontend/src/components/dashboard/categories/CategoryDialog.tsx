@@ -82,7 +82,6 @@ export default function CategoryDialog({
         onClose={handleClose}
         onSubmit={handleSubmit}
         title="تفاصيل التصنيف"
-        description="عرض المعلومات الأساسية للتصنيف."
         cancelLabel="إغلاق"
         showSubmit={false}
         size="md"
@@ -165,11 +164,7 @@ export default function CategoryDialog({
       onClose={handleClose}
       onSubmit={handleSubmit}
       title={isEdit ? "تعديل التصنيف" : "إضافة تصنيف جديد"}
-      description={
-        isEdit
-          ? "قم بتحديث بيانات التصنيف ثم احفظ التغييرات."
-          : "أدخل بيانات التصنيف الجديد."
-      }
+    
       submitLabel={isEdit ? "حفظ التعديلات" : "إضافة التصنيف"}
       loadingLabel="جارٍ الحفظ..."
       loading={submitting}

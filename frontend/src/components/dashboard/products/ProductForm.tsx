@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ImagePlus, X } from "lucide-react";
 
 import Select from "@/components/ui/Select";
 import Checkbox from "@/components/ui/Checkbox";
@@ -18,6 +19,7 @@ import type {
 interface ProductFormProps {
   values: ProductPayload;
   onChange: (values: ProductPayload) => void;
+  currentImageUrl?: string | null;
   submitting?: boolean;
 }
 
@@ -28,19 +30,30 @@ const productKindOptions = [
   { label: "خدمة", value: "SERVICE" },
 ];
 
+const allowedImageTypes = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+];
+
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+
 export default function ProductForm({
   values,
   onChange,
+  currentImageUrl = null,
   submitting = false,
 }: ProductFormProps) {
   const [categories, setCategories] = useState<
     ProductCategoryOption[]
   >([]);
 
-  const [loadingCategories, setLoadingCategories] =
-    useState(false);
-
+  const [loadingCategories, setLoadingCategories] = useState(false);
   const [categoriesError, setCategoriesError] = useState("");
+  const [imageError, setImageError] = useState("");
+  const [previewUrl, setPreviewUrl] = useState<string | null>(
+    currentImageUrl
+  );
 
   useEffect(() => {
     let mounted = true;
@@ -77,6 +90,21 @@ export default function ProductForm({
     };
   }, []);
 
+  useEffect(() => {
+    if (values.image) {
+      const objectUrl = URL.createObjectURL(values.image);
+      setPreviewUrl(objectUrl);
+
+      return () => {
+        URL.revokeObjectURL(objectUrl);
+      };
+    }
+
+    setPreviewUrl(currentImageUrl);
+
+    return undefined;
+  }, [values.image, currentImageUrl]);
+
   const categoryOptions = categories.map((category) => ({
     label: category.category_name,
     value: String(category.category_id),
@@ -90,6 +118,43 @@ export default function ProductForm({
       ...values,
       [key]: value,
     });
+  }
+
+  function handleImageChange(
+    event: React.ChangeEvent<HTMLInputElement>
+  ) {
+    const file = event.target.files?.[0];
+
+    setImageError("");
+
+    if (!file) return;
+
+    if (!allowedImageTypes.includes(file.type)) {
+      setImageError("صيغة الصورة غير مدعومة. اختاري JPG أو PNG أو WebP.");
+      event.target.value = "";
+      return;
+    }
+
+    if (file.size > MAX_IMAGE_SIZE) {
+      setImageError("حجم الصورة يجب ألا يتجاوز 5 ميجابايت.");
+      event.target.value = "";
+      return;
+    }
+
+    updateField("image", file);
+  }
+
+  function removeSelectedImage() {
+    updateField("image", null);
+    setImageError("");
+
+    const input = document.getElementById(
+      "product_image"
+    ) as HTMLInputElement | null;
+
+    if (input) {
+      input.value = "";
+    }
   }
 
   return (
@@ -167,6 +232,83 @@ export default function ProductForm({
         options={productKindOptions}
         disabled={submitting}
       />
+
+      <div className="space-y-3">
+        <label
+          htmlFor="product_image"
+          className="block text-sm font-medium text-foreground"
+        >
+          صورة المنتج
+        </label>
+
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+          <div className="
+            flex h-36 w-36 shrink-0 items-center justify-center
+            overflow-hidden rounded-xl border border-border
+            bg-surface-secondary
+          ">
+            {previewUrl ? (
+              <img
+                src={previewUrl}
+                alt="معاينة صورة المنتج"
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <div className="flex flex-col items-center gap-2 text-text-muted">
+                <ImagePlus size={30} />
+                <span className="text-xs">لا توجد صورة</span>
+              </div>
+            )}
+          </div>
+
+          <div className="min-w-0 flex-1 space-y-3">
+            <input
+              id="product_image"
+              name="image"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={handleImageChange}
+              disabled={submitting}
+              className="
+                block w-full text-sm text-text-secondary
+                file:me-3 file:rounded-lg file:border-0
+                file:bg-primary-light file:px-4 file:py-2
+                file:font-medium file:text-primary
+                hover:file:bg-primary/10
+                disabled:cursor-not-allowed
+              "
+            />
+
+            <p className="text-xs text-text-muted">
+              الصيغ المدعومة: JPG وPNG وWebP. الحد الأقصى 5 ميجابايت.
+            </p>
+
+            {values.image && (
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="max-w-48 truncate text-xs text-text-secondary">
+                  {values.image.name}
+                </span>
+
+                <button
+                  type="button"
+                  onClick={removeSelectedImage}
+                  disabled={submitting}
+                  className="inline-flex items-center gap-1 text-xs font-medium text-danger disabled:opacity-50"
+                >
+                  <X size={14} />
+                  إلغاء الاختيار
+                </button>
+              </div>
+            )}
+
+            {imageError && (
+              <p className="text-xs text-danger" role="alert">
+                {imageError}
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
 
       <div>
         <label

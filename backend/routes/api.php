@@ -37,6 +37,7 @@ use App\Http\Controllers\Api\V1\POS\PosProductController;
 use App\Http\Controllers\Api\V1\POS\PosOrderController;
 use App\Http\Controllers\Api\V1\POS\PosPaymentController;
 use App\Http\Controllers\Api\V1\POS\PosOrderStatusController;
+use App\Http\Controllers\Api\V1\Product\PriceListController;
 /*
 |--------------------------------------------------------------------------
 | API Routes - Coffee ERP
@@ -435,6 +436,18 @@ Route::prefix('v1/product-prices')
             'destroy',
         ])->whereNumber('id');
 
+        
+
+    });
+    Route::prefix('v1/price-lists')
+    ->middleware('auth:sanctum')
+    ->group(function () {
+
+        Route::get('/', [
+            PriceListController::class,
+            'index',
+        ]);
+
     });
 
 // =========================================================
@@ -607,6 +620,7 @@ Route::prefix('v1/warehouses')
 
         
     });
+
 // =========================================================
 // نقاط البيع (POS Terminals) - محمية
 // =========================================================
@@ -614,6 +628,7 @@ Route::prefix('v1/warehouses')
 Route::prefix('v1/pos/terminals')
     ->middleware('auth:sanctum')
     ->group(function () {
+
         // عرض جميع أجهزة نقاط البيع
         Route::get('/', [
             PosTerminalController::class,
@@ -626,30 +641,38 @@ Route::prefix('v1/pos/terminals')
             'store',
         ]);
 
+        // جلب أدراج الصندوق حسب الفرع
+        // يجب أن يسبق المسارات الديناميكية
+        Route::get('/cash-registers', [
+            PosTerminalController::class,
+            'cashRegisters',
+        ]);
+
         // عرض تفاصيل جهاز
         Route::get('/{terminalId}', [
             PosTerminalController::class,
             'show',
-        ]);
+        ])->whereNumber('terminalId');
 
         // تعديل بيانات جهاز
         Route::put('/{terminalId}', [
             PosTerminalController::class,
             'update',
-        ]);
+        ])->whereNumber('terminalId');
 
         // تفعيل أو تعطيل جهاز
         Route::patch('/{terminalId}/toggle-status', [
             PosTerminalController::class,
             'toggleStatus',
-        ]);
+        ])->whereNumber('terminalId');
 
         // حذف جهاز
         Route::delete('/{terminalId}', [
             PosTerminalController::class,
             'destroy',
-        ]);
+        ])->whereNumber('terminalId');
     });
+
 
 
 

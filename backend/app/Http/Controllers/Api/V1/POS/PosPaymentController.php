@@ -141,12 +141,13 @@ class PosPaymentController extends Controller
                     ]);
                 }
 
-                $terminal = DB::table('erp.pos_terminals')
-                    ->where('terminal_id', $session->terminal_id)
-                    ->where('company_id', $companyId)
-                    ->where('branch_id', $order->branch_id)
-                    ->where('is_active', true)
-                    ->first();
+              $terminal = DB::table('erp.pos_terminals')
+    ->where('terminal_id', $session->terminal_id)
+    ->where('company_id', $companyId)
+    ->where('branch_id', $order->branch_id)
+    ->where('is_active', true)
+    ->lockForUpdate()
+    ->first();
 
                 if (!$terminal) {
                     throw ValidationException::withMessages([
@@ -280,6 +281,18 @@ class PosPaymentController extends Controller
                         $decimalPlaces
                     );
 
+if (
+    $order->status === 'DRAFT' &&
+    bccomp(
+        (string) $paidAmount,
+        (string) $order->total_tx,
+        $decimalPlaces
+    ) >= 0
+) {
+    $order->status = 'CONFIRMED';
+    $order->save();
+}
+
                     return [
                         'duplicate' => true,
                         'payment' => $existingPayment,
@@ -352,41 +365,72 @@ class PosPaymentController extends Controller
                  * الربط الحالي يعتمد على:
                  * الشركة + الفرع + تطابق register_code مع terminal_code.
                  */
-                $registers = DB::table('erp.cash_registers as cr')
-                    ->join(
-                        'erp.cash_accounts as ca',
-                        'ca.cash_account_id',
-                        '=',
-                        'cr.cash_account_id'
-                    )
-                    ->where('cr.company_id', $companyId)
-                    ->where('cr.branch_id', $order->branch_id)
-                    ->where('cr.register_code', $terminal->terminal_code)
-                    ->where('cr.is_active', true)
-                    ->where('ca.company_id', $companyId)
-                    ->where('ca.branch_id', $order->branch_id)
-                    ->where('ca.is_active', true)
-                    ->where('ca.currency_code', $order->currency_code)
-                    ->select([
-                        'cr.cash_register_id',
-                        'cr.register_code',
-                        'cr.register_name',
-                        'ca.cash_account_id',
-                        'ca.cash_name',
-                        'ca.currency_code',
-                    ])
-                    ->lockForUpdate()
-                    ->get();
+               /*
+ * 11. تحديد درج الصندوق المرتبط مباشرة بجهاز نقطة البيع.
+ *
+ * يعتمد الربط على cash_register_id المحفوظ في الجهاز،
+ * مع التحقق من الشركة والفرع والحالة والعملة.
+ */
 
-                if ($registers->count() !== 1) {
-                    throw ValidationException::withMessages([
-                        'cash_register' => [
-                            'يجب وجود درج صندوق نشط واحد فقط مرتبط بجهاز نقطة البيع وعملة الطلب.',
-                        ],
-                    ]);
-                }
+// التأكد من أن الجهاز مرتبط بدرج صندوق.
+if (empty($terminal->cash_register_id)) {
+    throw ValidationException::withMessages([
+        'cash_register' => [
+            'لا يوجد درج صندوق مرتبط بجهاز نقطة البيع.',
+        ],
+    ]);
+}
 
-                $register = $registers->first();
+$register = DB::table('erp.cash_registers as cr')
+    ->join(
+        'erp.cash_accounts as ca',
+        'ca.cash_account_id',
+        '=',
+        'cr.cash_account_id'
+    )
+    // درج الصندوق المحدد للجهاز نفسه.
+    ->where(
+        'cr.cash_register_id',
+        $terminal->cash_register_id
+    )
+
+    // التحقق من الشركة.
+    ->where('cr.company_id', $companyId)
+    ->where('ca.company_id', $companyId)
+
+    // التحقق من الفرع.
+    ->where('cr.branch_id', $order->branch_id)
+    ->where('cr.branch_id', $terminal->branch_id)
+    ->where('ca.branch_id', $order->branch_id)
+
+    // التحقق من نشاط درج الصندوق والحساب النقدي.
+    ->where('cr.is_active', true)
+    ->where('ca.is_active', true)
+
+    // التحقق من توافق العملة مع عملة الطلب.
+    ->where(
+        'ca.currency_code',
+        trim((string) $order->currency_code)
+    )
+
+    ->select([
+        'cr.cash_register_id',
+        'cr.register_code',
+        'cr.register_name',
+        'ca.cash_account_id',
+        'ca.cash_name',
+        'ca.currency_code',
+    ])
+    ->lockForUpdate()
+    ->first();
+
+if (!$register) {
+    throw ValidationException::withMessages([
+        'cash_register' => [
+            'درج الصندوق المرتبط بجهاز نقطة البيع غير صالح أو غير نشط أو لا يتوافق مع فرع الطلب أو عملته.',
+        ],
+    ]);
+}
 
                 /*
                  * 12. حساب قيمة الدفعة بالعملة الأساسية.
@@ -441,6 +485,17 @@ class PosPaymentController extends Controller
                     'description' => 'POS cash payment for order ' . $order->order_no,
                     'created_by' => $userId,
                 ]);
+if (
+    $order->status === 'DRAFT' &&
+    bccomp(
+        $newRemainingAmount,
+        '0',
+        $decimalPlaces
+    ) <= 0
+) {
+    $order->status = 'CONFIRMED';
+    $order->save();
+}
 
                 return [
                     'duplicate' => false,

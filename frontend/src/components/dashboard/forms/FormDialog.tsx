@@ -10,7 +10,6 @@ interface FormDialogProps {
   onClose: () => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   title: string;
-  description?: string;
   children: ReactNode;
   loading?: boolean;
   disabled?: boolean;
@@ -26,7 +25,6 @@ export default function FormDialog({
   onClose,
   onSubmit,
   title,
-  description,
   children,
   loading = false,
   disabled = false,
@@ -41,7 +39,6 @@ export default function FormDialog({
       open={open}
       onClose={onClose}
       title={title}
-      description={description}
       size={size}
       closeOnOverlayClick={!loading}
     >

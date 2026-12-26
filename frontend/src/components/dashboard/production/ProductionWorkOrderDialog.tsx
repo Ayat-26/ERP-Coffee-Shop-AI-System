@@ -154,7 +154,6 @@ export default function ProductionWorkOrderDialog({
       open={open}
       onClose={onClose}
       title={`تفاصيل أمر الإنتاج ${order.work_order_no}`}
-      description="عرض بيانات أمر الإنتاج والمواد الخام المرتبطة به."
       size="xl"
     >
       <div className="space-y-6">

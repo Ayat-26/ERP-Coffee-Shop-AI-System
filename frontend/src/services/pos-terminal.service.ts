@@ -10,6 +10,7 @@ import type {
   PosTerminalApiResponse,
   PosTerminalDeleteResponse,
   PosTerminalPayload,
+  CashRegistersResponse,
 } from "@/types/pos-terminal";
 
 interface PosTerminalListOptions {
@@ -45,6 +46,14 @@ export const posTerminalService = {
 
     return apiRequest<PosTerminalListResponse>(
       `/api/v1/pos/terminals${query ? `?${query}` : ""}`,
+    );
+  },
+
+  async getCashRegisters(
+    branchId: number,
+  ): Promise<CashRegistersResponse> {
+    return apiRequest<CashRegistersResponse>(
+      `/api/v1/pos/terminals/cash-registers?branch_id=${branchId}`,
     );
   },
 

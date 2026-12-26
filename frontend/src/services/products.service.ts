@@ -10,13 +10,25 @@ import type {
   ProductsResponse,
 } from "@/types/product";
 
+function toFormData(payload: ProductPayload): FormData {
+  const formData = new FormData();
+
+  formData.append("category_id", String(payload.category_id));
+  formData.append("product_code", payload.product_code);
+  formData.append("product_name", payload.product_name);
+  formData.append("description", payload.description ?? "");
+  formData.append("product_kind", payload.product_kind);
+  formData.append("is_active", payload.is_active ? "1" : "0");
+
+  if (payload.image) {
+    formData.append("image", payload.image);
+  }
+
+  return formData;
+}
+
 export const productsService = {
-  /**
-   * جلب المنتجات مع البحث والتصفية والترقيم.
-   */
-  async getAll(
-    filters: ProductFilters = {}
-  ): Promise<ProductsResponse> {
+  async getAll(filters: ProductFilters = {}): Promise<ProductsResponse> {
     const params = new URLSearchParams();
 
     if (filters.search?.trim()) {
@@ -27,10 +39,7 @@ export const productsService = {
       params.set("status", filters.status);
     }
 
-    if (
-      filters.product_kind &&
-      filters.product_kind !== "all"
-    ) {
+    if (filters.product_kind && filters.product_kind !== "all") {
       params.set("product_kind", filters.product_kind);
     }
 
@@ -49,61 +58,39 @@ export const productsService = {
     );
   },
 
-  /**
-   * جلب التصنيفات المتاحة لاختيار تصنيف المنتج.
-   */
   async getCategories(): Promise<ProductCategoriesResponse> {
     return apiRequest<ProductCategoriesResponse>(
       "/api/v1/products/categories"
     );
   },
 
-  /**
-   * جلب منتج واحد.
-   */
   async getById(id: number): Promise<ProductResponse> {
-    return apiRequest<ProductResponse>(
-      `/api/v1/products/${id}`
-    );
+    return apiRequest<ProductResponse>(`/api/v1/products/${id}`);
   },
 
-  /**
-   * إنشاء منتج.
-   */
-  async create(
-    payload: ProductPayload
-  ): Promise<ProductResponse> {
-    return apiRequest<ProductResponse>(
-      "/api/v1/products",
-      {
-        method: "POST",
-        body: payload,
-      }
-    );
+  async create(payload: ProductPayload): Promise<ProductResponse> {
+    return apiRequest<ProductResponse>("/api/v1/products", {
+      method: "POST",
+      body: toFormData(payload),
+    });
   },
 
-  /**
-   * تحديث منتج.
-   */
   async update(
     id: number,
     payload: ProductPayload
   ): Promise<ProductResponse> {
-    return apiRequest<ProductResponse>(
-      `/api/v1/products/${id}`,
-      {
-        method: "PUT",
-        body: payload,
-      }
-    );
+    const formData = toFormData(payload);
+
+    // Laravel يستقبل الملفات مع POST ويدعم محاكاة PUT.
+    formData.append("_method", "PUT");
+
+    return apiRequest<ProductResponse>(`/api/v1/products/${id}`, {
+      method: "POST",
+      body: formData,
+    });
   },
 
-  /**
-   * حذف منتج.
-   */
-  async delete(
-    id: number
-  ): Promise<DeleteProductResponse> {
+  async delete(id: number): Promise<DeleteProductResponse> {
     return apiRequest<DeleteProductResponse>(
       `/api/v1/products/${id}`,
       {

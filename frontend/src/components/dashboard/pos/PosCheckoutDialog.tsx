@@ -259,11 +259,7 @@ export default function PosCheckoutDialog({
       onClose={handleClose}
       onSubmit={handleSubmit}
       title={paymentResult ? "تم تسجيل الدفع" : "إتمام الطلب والدفع"}
-      description={
-        paymentResult
-          ? "تم تسجيل عملية الدفع النقدية بنجاح."
-          : "راجع المبلغ المستحق وأدخل المبلغ النقدي المستلم من العميل."
-      }
+   
       loading={loading}
       disabled={loading}
       submitLabel={paymentResult ? "إنهاء العملية" : "تأكيد الدفع"}

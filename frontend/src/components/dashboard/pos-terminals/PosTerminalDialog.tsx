@@ -8,8 +8,10 @@ import FormDialog from "@/components/dashboard/forms/FormDialog";
 import PosTerminalForm from "./PosTerminalForm";
 
 import type { Branch } from "@/types/branch";
+
 import type {
   PosTerminalFormValues,
+  CashRegisterOption,
 } from "@/types/pos-terminal";
 
 type PosTerminalDialogMode = "create" | "edit" | "view";
@@ -19,6 +21,9 @@ interface PosTerminalDialogProps {
   mode: PosTerminalDialogMode;
   values: PosTerminalFormValues;
   branches: Branch[];
+  cashRegisters: CashRegisterOption[];
+  cashRegistersLoading: boolean;
+  cashRegistersError?: string;
   submitting: boolean;
   error?: string;
   onClose: () => void;
@@ -35,17 +40,14 @@ const TITLES: Record<PosTerminalDialogMode, string> = {
   view: "تفاصيل جهاز نقطة البيع",
 };
 
-const DESCRIPTIONS: Record<PosTerminalDialogMode, string> = {
-  create: "أدخلي بيانات الجهاز وحددي الفرع التابع له.",
-  edit: "عدّلي بيانات الجهاز ثم احفظي التغييرات.",
-  view: "عرض بيانات جهاز نقطة البيع.",
-};
-
 export default function PosTerminalDialog({
   open,
   mode,
   values,
   branches,
+  cashRegisters,
+  cashRegistersLoading,
+  cashRegistersError = "",
   submitting,
   error = "",
   onClose,
@@ -58,7 +60,6 @@ export default function PosTerminalDialog({
       onClose={onClose}
       onSubmit={onSubmit}
       title={TITLES[mode]}
-      description={DESCRIPTIONS[mode]}
       loading={submitting}
       disabled={submitting}
       submitLabel={mode === "edit" ? "حفظ التعديلات" : "إضافة الجهاز"}
@@ -79,6 +80,9 @@ export default function PosTerminalDialog({
         <PosTerminalForm
           values={values}
           branches={branches}
+          cashRegisters={cashRegisters}
+          cashRegistersLoading={cashRegistersLoading}
+          cashRegistersError={cashRegistersError}
           disabled={submitting}
           readOnly={mode === "view"}
           onChange={onChange}

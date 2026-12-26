@@ -171,13 +171,7 @@ export default function RecipeDialog({
             ? "تعديل الوصفة"
             : "إضافة وصفة جديدة"
       }
-      description={
-        isView
-          ? "عرض تفاصيل وصفة المنتج ومكوناتها."
-          : isEdit
-            ? "قم بتحديث بيانات الوصفة ومكوناتها."
-            : "أدخل بيانات المنتج ومكونات وصفته."
-      }
+    
       submitLabel={isEdit ? "حفظ التعديلات" : "إضافة الوصفة"}
       loadingLabel="جارٍ الحفظ..."
       loading={submitting}

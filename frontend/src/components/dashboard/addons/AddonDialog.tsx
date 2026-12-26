@@ -95,7 +95,6 @@ export default function AddonDialog({
         onClose={handleClose}
         onSubmit={handleSubmit}
         title="تفاصيل الإضافة"
-        description="عرض المعلومات الأساسية للإضافة."
         cancelLabel="إغلاق"
         showSubmit={false}
         size="md"
@@ -169,11 +168,7 @@ export default function AddonDialog({
       onClose={handleClose}
       onSubmit={handleSubmit}
       title={isEdit ? "تعديل الإضافة" : "إضافة جديدة"}
-      description={
-        isEdit
-          ? "قم بتحديث بيانات الإضافة ثم احفظ التغييرات."
-          : "أدخل بيانات الإضافة الجديدة."
-      }
+     
       submitLabel={isEdit ? "حفظ التعديلات" : "إضافة"}
       loadingLabel="جارٍ الحفظ..."
       loading={submitting}

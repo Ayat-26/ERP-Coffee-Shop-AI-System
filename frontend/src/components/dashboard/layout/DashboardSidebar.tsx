@@ -53,10 +53,7 @@ export default function DashboardSidebar({
   const buttonFocusStyles =
     "!outline-none !ring-0 !ring-offset-0 focus:!outline-none focus:!ring-0 focus-visible:!outline-none focus-visible:!ring-0 active:!outline-none";
 
-  // عرض السايدبار: 260 موسّع / 72 مصغّر
-  const sidebarWidth = collapsed ? 72 : 260;
-  // الزر في منتصف الحافة: نطرح نصف عرض الزر (28/2 = 14)
-  const toggleButtonRight = sidebarWidth - 14;
+
 
   return (
     <>
@@ -92,91 +89,88 @@ export default function DashboardSidebar({
           ${isOpen ? "translate-x-0" : "translate-x-full lg:translate-x-0"}
         `}
       >
-        {/* Branding */}
-        <div
-          className={`
-            flex h-[72px] shrink-0 items-center
-            border-b border-white/10
-            ${
-              collapsed
-                ? "justify-center px-2"
-                : "justify-between gap-3 px-4"
-            }
-          `}
+  {/* Branding */}
+<div
+  className={`
+    relative flex h-[72px] shrink-0 items-center
+    border-b border-white/10
+    ${
+      collapsed
+        ? "justify-center px-2"
+        : "justify-between gap-3 px-4"
+    }
+  `}
+>
+  <button
+    type="button"
+    onClick={onToggleCollapsed}
+    aria-label={
+      collapsed ? "توسيع القائمة الجانبية" : "تصغير القائمة الجانبية"
+    }
+    title={
+      collapsed ? "توسيع القائمة الجانبية" : "تصغير القائمة الجانبية"
+    }
+    className={`
+      flex min-w-0 items-center rounded-xl
+      text-right outline-none
+      transition-colors duration-200
+      hover:bg-white/10
+      focus-visible:ring-2 focus-visible:ring-white/40
+      ${collapsed ? "justify-center p-1" : "flex-1 gap-3 p-1"}
+    `}
+  >
+    <div
+      className="
+        flex h-11 w-11 shrink-0 items-center justify-center
+        overflow-hidden rounded-xl
+        border border-white/15 bg-white p-1
+      "
+    >
+      <Image
+        src="/images/logo.png"
+        alt="Coffee ERP"
+        width={60}
+        height={60}
+        priority
+        className="h-full w-full object-contain"
+      />
+    </div>
+
+    {!collapsed && (
+      <div className="min-w-0">
+        <h1
+          dir="ltr"
+          className="
+            truncate text-lg font-extrabold
+            tracking-[0.1em] leading-none text-white
+          "
         >
-          {collapsed ? (
-            <div
-              className="
-                flex h-11 w-11 shrink-0 items-center justify-center
-                overflow-hidden rounded-xl
-                border border-white/15 bg-white p-1
-              "
-            >
-              <Image
-                src="/images/logo.png"
-                alt="Coffee ERP"
-                width={60}
-                height={60}
-                priority
-                className="h-full w-full object-contain"
-              />
-            </div>
-          ) : (
-            <div className="flex min-w-0 items-center gap-3">
-              <div
-                className="
-                  flex h-11 w-11 shrink-0 items-center justify-center
-                  overflow-hidden rounded-xl
-                  border border-white/15 bg-white p-1
-                "
-              >
-                <Image
-                  src="/images/logo.png"
-                  alt="Coffee ERP"
-                  width={60}
-                  height={60}
-                  priority
-                  className="h-full w-full object-contain"
-                />
-              </div>
+          Coffee
+        </h1>
 
-              <div className="min-w-0">
-                <h1
-                  dir="ltr"
-                  className="
-                    truncate text-lg font-extrabold
-                    tracking-[0.1em] leading-none
-                    text-white
-                  "
-                >
-                  Coffee
-                </h1>
+        <p className="mt-1 text-[10px] font-medium text-[#D8C2AF]">
+          ERP System
+        </p>
+      </div>
+    )}
+  </button>
 
-                <p className="mt-1 text-[10px] font-medium text-[#D8C2AF]">
-                  ERP System
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* Mobile Close Button */}
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="إغلاق القائمة"
-            className={`
-              flex h-8 w-8 shrink-0 items-center justify-center
-              rounded-lg text-white
-              outline-none ring-0
-              transition-colors hover:bg-white/10
-              focus:outline-none focus:ring-0
-              lg:hidden
-              ${collapsed ? "absolute left-2 top-4" : ""}
-            `}
-          >
-            <X size={19} />
-          </button>
-        </div>
+  {/* Mobile Close Button */}
+  <button
+    type="button"
+    onClick={onClose}
+    aria-label="إغلاق القائمة"
+    className="
+      flex h-8 w-8 shrink-0 items-center justify-center
+      rounded-lg text-white
+      transition-colors hover:bg-white/10
+      focus:outline-none focus:ring-0
+      lg:hidden
+    "
+  >
+    <X size={19} />
+  </button>
+</div>
 
         {/* Navigation */}
         <nav
@@ -329,36 +323,7 @@ export default function DashboardSidebar({
         </nav>
       </aside>
 
-<button
-  type="button"
-  onClick={onToggleCollapsed}
-  aria-label={
-    collapsed ? "توسيع القائمة الجانبية" : "تصغير القائمة الجانبية"
-  }
-  aria-expanded={!collapsed}
-  title={collapsed ? "توسيع القائمة" : "تصغير القائمة"}
-  style={{ right: toggleButtonRight }}
-  className="
-    fixed top-[91px] z-[70]
-    hidden lg:flex
-    h-7 w-7 items-center justify-center
-    rounded-lg
-    bg-background
-    text-[color:var(--text-muted)]
-    transition-colors duration-200
-    hover:bg-[color:var(--primary-light)]
-    hover:text-[color:var(--primary)]
-    focus-visible:outline-none
-    focus-visible:ring-1
-    focus-visible:ring-[color:var(--accent)]
-  "
->
-  {collapsed ? (
-    <ChevronLeft size={17} strokeWidth={2} />
-  ) : (
-    <ChevronRight size={17} strokeWidth={2} />
-  )}
-</button>
+
     </>
   );
 }

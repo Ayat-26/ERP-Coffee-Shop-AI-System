@@ -263,7 +263,6 @@ export default function ProductModifierDialog({
         onClose={handleClose}
         onSubmit={handleSubmit}
         title="تفاصيل معدّل المنتج"
-        description="عرض المعلومات الأساسية للمعدّل والخيارات التابعة له."
         cancelLabel="إغلاق"
         showSubmit={false}
         size="lg"
@@ -413,11 +412,7 @@ export default function ProductModifierDialog({
           ? "تعديل معدّل المنتج"
           : "إضافة معدّل جديد"
       }
-      description={
-        isEdit
-          ? "قم بتحديث بيانات المعدّل وإدارة خياراته."
-          : "أدخل بيانات المعدّل وأضف الخيارات التابعة له."
-      }
+     
       submitLabel={
         isEdit
           ? "حفظ التعديلات"

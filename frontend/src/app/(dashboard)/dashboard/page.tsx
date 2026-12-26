@@ -24,7 +24,6 @@ export default function DashboardPage() {
     <div className="min-w-0 space-y-6">
       <PageHeader
         title="لوحة التحكم"
-        description="نظرة شاملة على أداء نظام Coffee ERP"
       />
 
       {error && (

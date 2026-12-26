@@ -83,7 +83,6 @@ export default function PosWorkspace() {
     clearCart();
     setCartOpen(false);
     setCheckoutOpen(false);
-    setNotification("تم إنشاء الطلب وتسجيل عملية الدفع بنجاح.");
   };
 
   const handleCloseSession = async (closingCash: number) => {

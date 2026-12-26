@@ -75,7 +75,6 @@ export default function PosCloseSessionDialog({
       onClose={handleClose}
       onSubmit={handleSubmit}
       title="إغلاق جلسة نقطة البيع"
-      description="أدخل إجمالي النقدية الموجودة فعلياً في درج الصندوق قبل إغلاق الجلسة."
       loading={loading}
       disabled={loading || success}
       submitLabel="تأكيد إغلاق الجلسة"

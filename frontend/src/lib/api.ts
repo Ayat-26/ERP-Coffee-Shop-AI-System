@@ -3,9 +3,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL;
 const API_TIMEOUT = 15_000;
 
 function getXsrfToken(): string {
-  if (typeof document === "undefined") {
-    return "";
-  }
+  if (typeof document === "undefined") return "";
 
   const cookie = document.cookie
     .split("; ")
@@ -31,11 +29,15 @@ export async function apiRequest<T>(
 
   const method = options.method ?? "GET";
 
+  const isFormData =
+    typeof FormData !== "undefined" &&
+    options.body instanceof FormData;
+
   const headers: Record<string, string> = {
     Accept: "application/json",
   };
 
-  if (options.body !== undefined) {
+  if (options.body !== undefined && !isFormData) {
     headers["Content-Type"] = "application/json";
   }
 
@@ -48,10 +50,10 @@ export async function apiRequest<T>(
   }
 
   const controller = new AbortController();
-
-  const timeoutId = setTimeout(() => {
-    controller.abort();
-  }, API_TIMEOUT);
+  const timeoutId = setTimeout(
+    () => controller.abort(),
+    API_TIMEOUT
+  );
 
   try {
     const response = await fetch(`${API_URL}${endpoint}`, {
@@ -59,9 +61,11 @@ export async function apiRequest<T>(
       headers,
       credentials: "include",
       body:
-        options.body !== undefined
-          ? JSON.stringify(options.body)
-          : undefined,
+        options.body === undefined
+          ? undefined
+          : isFormData
+            ? options.body as FormData
+            : JSON.stringify(options.body),
       signal: controller.signal,
     });
 

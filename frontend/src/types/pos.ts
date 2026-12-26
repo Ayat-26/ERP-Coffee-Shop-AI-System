@@ -29,6 +29,7 @@ export interface PosProduct {
   product_code: string;
   product_name: string;
   description: string | null;
+  image_url: string | null;
   product_kind: string;
   is_active: boolean;
   category?: PosCategory | null;
@@ -78,6 +79,7 @@ export interface PosTerminal {
   terminal_name: string;
   device_serial: string | null;
   is_active: boolean;
+  cash_register_id: number | null;
   branch?: {
     branch_id: number;
     branch_name: string;

@@ -24,6 +24,8 @@ export interface Product {
   description: string | null;
   product_kind: ProductKind;
   is_active: boolean;
+  image: string | null;
+  image_url: string | null;
   created_at?: string;
   category?: ProductCategory | null;
   variants_count?: number;
@@ -77,6 +79,7 @@ export interface ProductPayload {
   description: string | null;
   product_kind: ProductKind;
   is_active: boolean;
+  image?: File | null;
 }
 
 export interface ProductFilters {

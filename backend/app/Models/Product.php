@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+
 class Product extends Model
 {
     use HasFactory;
@@ -31,6 +32,7 @@ class Product extends Model
         'product_code',
         'product_name',
         'description',
+        'image',
         'product_kind',
         'is_active',
     ];
@@ -43,6 +45,14 @@ class Product extends Model
         'is_active' => 'boolean',
         'created_at' => 'datetime',
     ];
+    protected $appends = ['image_url'];
+
+public function getImageUrlAttribute(): ?string
+{
+    return $this->image
+        ? \Illuminate\Support\Facades\Storage::disk('public')->url($this->image)
+        : null;
+}
 
   
     public function company(): BelongsTo

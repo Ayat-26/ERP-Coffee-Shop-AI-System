@@ -37,6 +37,7 @@ const emptyValues: ProductPayload = {
   description: null,
   product_kind: "SELLABLE",
   is_active: true,
+  image: null,
 };
 
 const productKindLabels: Record<ProductKind, string> = {
@@ -63,18 +64,19 @@ export default function ProductDialog({
   useEffect(() => {
     if (!open) return;
 
-    if (product) {
-      setValues({
-        category_id: product.category_id ?? null,
-        product_code: product.product_code,
-        product_name: product.product_name,
-        description: product.description ?? null,
-        product_kind: product.product_kind,
-        is_active: product.is_active,
-      });
-    } else {
-      setValues(emptyValues);
-    }
+if (product) {
+  setValues({
+    category_id: product.category_id ?? null,
+    product_code: product.product_code,
+    product_name: product.product_name,
+    description: product.description ?? null,
+    product_kind: product.product_kind,
+    is_active: product.is_active,
+    image: null,
+  });
+} else {
+  setValues(emptyValues);
+}
   }, [open, product]);
 
   async function handleSubmit(
@@ -111,7 +113,6 @@ export default function ProductDialog({
         onClose={handleClose}
         onSubmit={handleSubmit}
         title="تفاصيل المنتج"
-        description="عرض المعلومات الأساسية للمنتج."
         cancelLabel="إغلاق"
         showSubmit={false}
         size="md"
@@ -119,9 +120,17 @@ export default function ProductDialog({
         {product && (
           <div className="space-y-5">
             <div className="flex items-center gap-3 rounded-xl border border-border bg-surface-secondary p-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-light text-primary">
-                <Eye size={22} />
-              </div>
+             <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary-light text-primary">
+  {product.image_url ? (
+    <img
+      src={product.image_url}
+      alt={product.product_name}
+      className="h-full w-full object-cover"
+    />
+  ) : (
+    <Eye size={22} />
+  )}
+</div>
 
               <div className="min-w-0">
                 <h3 className="truncate font-bold text-foreground">
@@ -215,11 +224,7 @@ export default function ProductDialog({
       onClose={handleClose}
       onSubmit={handleSubmit}
       title={isEdit ? "تعديل المنتج" : "إضافة منتج جديد"}
-      description={
-        isEdit
-          ? "قم بتحديث بيانات المنتج ثم احفظ التغييرات."
-          : "أدخل البيانات الأساسية للمنتج الجديد."
-      }
+     
       submitLabel={isEdit ? "حفظ التعديلات" : "إضافة المنتج"}
       loadingLabel="جارٍ الحفظ..."
       loading={submitting}
@@ -229,11 +234,12 @@ export default function ProductDialog({
       }
       size="md"
     >
-      <ProductForm
-        values={values}
-        onChange={setValues}
-        submitting={submitting}
-      />
+    <ProductForm
+  values={values}
+  onChange={setValues}
+  currentImageUrl={product?.image_url ?? null}
+  submitting={submitting}
+/>
     </FormDialog>
   );
 }

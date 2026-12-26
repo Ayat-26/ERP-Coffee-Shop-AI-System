@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1\POS;
 
 use App\Http\Controllers\Controller;
 use App\Models\Branch;
+use App\Models\CashRegister;
 use App\Models\PosTerminal;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -43,7 +44,10 @@ class PosTerminalController extends Controller
         $query = PosTerminal::query()
             ->where('company_id', $companyId)
             ->whereIn('branch_id', $accessibleBranchIds)
-            ->with('branch')
+            ->with([
+                'branch',
+                'cashRegister.cashAccount',
+            ])
             ->orderBy('branch_id')
             ->orderBy('terminal_name');
 
@@ -66,12 +70,72 @@ class PosTerminalController extends Controller
     }
 
     /**
+ * جلب أدراج الصندوق النشطة التابعة لفرع محدد.
+ */
+public function cashRegisters(Request $request): JsonResponse
+{
+    $user = $request->user();
+
+    $validated = $request->validate([
+        'branch_id' => ['required', 'integer'],
+    ]);
+
+    $branch = Branch::query()
+        ->where('branch_id', $validated['branch_id'])
+        ->where('company_id', $user->company_id)
+        ->where('is_active', true)
+        ->first();
+
+    if (!$branch) {
+        throw ValidationException::withMessages([
+            'branch_id' => 'الفرع غير موجود أو غير نشط.',
+        ]);
+    }
+
+    $hasAccess = DB::table('erp.user_branch_access')
+        ->where('user_id', $user->user_id)
+        ->where('branch_id', $branch->branch_id)
+        ->where(function ($query) {
+            $query->where('can_view', true)
+                ->orWhere('can_transact', true);
+        })
+        ->exists();
+
+    if (!$hasAccess) {
+        abort(403, 'ليس لديك صلاحية الوصول إلى هذا الفرع.');
+    }
+
+    $cashRegisters = CashRegister::query()
+        ->where('company_id', $user->company_id)
+        ->where('branch_id', $branch->branch_id)
+        ->where('is_active', true)
+        ->whereHas('cashAccount', function ($query) use ($user, $branch) {
+            $query->where('company_id', $user->company_id)
+                ->where('branch_id', $branch->branch_id)
+                ->where('is_active', true);
+        })
+        ->orderBy('register_name')
+        ->get([
+            'cash_register_id',
+            'register_code',
+            'register_name',
+            'branch_id',
+        ]);
+
+    return response()->json([
+        'message' => 'تم جلب أدراج الصندوق بنجاح.',
+        'data' => $cashRegisters,
+    ]);
+}
+
+    /**
      * تسجيل جهاز نقطة بيع جديد.
      */
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'branch_id' => ['required', 'integer'],
+            'cash_register_id' => ['required', 'integer'],
             'terminal_code' => ['required', 'string', 'max:30'],
             'terminal_name' => ['required', 'string', 'max:120'],
             'device_serial' => ['nullable', 'string', 'max:120'],
@@ -117,6 +181,28 @@ class PosTerminalController extends Controller
                 ]);
             }
 
+            $cashRegister = CashRegister::query()
+                ->where('cash_register_id', $validated['cash_register_id'])
+                ->where('company_id', $companyId)
+                ->where('branch_id', $branch->branch_id)
+                ->where('is_active', true)
+                ->whereHas('cashAccount', function ($query) use (
+                    $companyId,
+                    $branch
+                ) {
+                    $query->where('company_id', $companyId)
+                        ->where('branch_id', $branch->branch_id)
+                        ->where('is_active', true);
+                })
+                ->lockForUpdate()
+                ->first();
+
+            if (!$cashRegister) {
+                throw ValidationException::withMessages([
+                    'cash_register_id' => 'درج الصندوق غير موجود أو غير نشط أو لا يتبع الشركة والفرع المحددين، أو أن حسابه النقدي غير نشط.',
+                ]);
+            }
+
             $codeExists = PosTerminal::query()
                 ->where('branch_id', $branch->branch_id)
                 ->where('terminal_code', $validated['terminal_code'])
@@ -131,6 +217,7 @@ class PosTerminalController extends Controller
             return PosTerminal::create([
                 'company_id' => $companyId,
                 'branch_id' => $branch->branch_id,
+                'cash_register_id' => $cashRegister->cash_register_id,
                 'terminal_code' => $validated['terminal_code'],
                 'terminal_name' => $validated['terminal_name'],
                 'device_serial' => $validated['device_serial'] ?? null,
@@ -138,7 +225,10 @@ class PosTerminalController extends Controller
             ]);
         });
 
-        $terminal->load('branch');
+        $terminal->load([
+            'branch',
+            'cashRegister.cashAccount',
+        ]);
 
         return response()->json([
             'message' => 'تم تسجيل جهاز نقطة البيع بنجاح.',
@@ -149,22 +239,26 @@ class PosTerminalController extends Controller
     /**
      * عرض تفاصيل جهاز محدد.
      */
-    public function show(Request $request, int $terminalId): JsonResponse
-    {
-        $terminal = $this->findAccessibleTerminal(
-            $request,
-            $terminalId,
-            false
-        );
+ public function show(Request $request, string $terminalId): JsonResponse
+{
+    $terminalId = (int) $terminalId;
 
-        $terminal->load('branch');
+    $terminal = $this->findAccessibleTerminal(
+        $request,
+        $terminalId,
+        false
+    );
 
-        return response()->json([
-            'message' => 'تم جلب بيانات جهاز نقطة البيع بنجاح.',
-            'data' => $terminal,
-        ]);
-    }
+    $terminal->load([
+        'branch',
+        'cashRegister.cashAccount',
+    ]);
 
+    return response()->json([
+        'message' => 'تم جلب بيانات جهاز نقطة البيع بنجاح.',
+        'data' => $terminal,
+    ]);
+}
     /**
      * تعديل بيانات جهاز نقطة البيع.
      */
@@ -172,10 +266,11 @@ class PosTerminalController extends Controller
     {
         $validated = $request->validate([
             'branch_id' => ['sometimes', 'required', 'integer'],
+            'cash_register_id' => ['sometimes', 'required', 'integer'],
             'terminal_code' => ['sometimes', 'required', 'string', 'max:30'],
             'terminal_name' => ['sometimes', 'required', 'string', 'max:120'],
             'device_serial' => ['sometimes', 'nullable', 'string', 'max:120'],
-        ]);
+        ]) ;
 
         if (empty($validated)) {
             throw ValidationException::withMessages([
@@ -212,7 +307,7 @@ class PosTerminalController extends Controller
 
                 $branch = Branch::query()
                     ->where('branch_id', $targetBranchId)
-                    ->where('company_id', $user->company_id)
+                    ->where('company_id', $terminal->company_id)
                     ->where('is_active', true)
                     ->first();
 
@@ -250,12 +345,65 @@ class PosTerminalController extends Controller
                 ]);
             }
 
-            $terminal->update($validated);
+            $targetCashRegisterId = $validated['cash_register_id']
+                ?? $terminal->cash_register_id;
+
+            if (!$targetCashRegisterId) {
+                throw ValidationException::withMessages([
+                    'cash_register_id' => 'يجب تحديد درج صندوق للجهاز.',
+                ]);
+            }
+
+            $registerChanged = (int) $targetCashRegisterId
+                !== (int) $terminal->cash_register_id;
+
+            if ($registerChanged) {
+                $hasOpenSession = $terminal->sessions()
+                    ->where('status', 'OPEN')
+                    ->exists();
+
+                if ($hasOpenSession) {
+                    throw ValidationException::withMessages([
+                        'cash_register_id' => 'لا يمكن تغيير درج الصندوق أثناء وجود جلسة مفتوحة على الجهاز.',
+                    ]);
+                }
+            }
+
+            $cashRegister = CashRegister::query()
+                ->where('cash_register_id', $targetCashRegisterId)
+                ->where('company_id', $terminal->company_id)
+                ->where('branch_id', $targetBranchId)
+                ->where('is_active', true)
+                ->whereHas('cashAccount', function ($query) use (
+                    $terminal,
+                    $targetBranchId
+                ) {
+                    $query->where('company_id', $terminal->company_id)
+                        ->where('branch_id', $targetBranchId)
+                        ->where('is_active', true);
+                })
+                ->lockForUpdate()
+                ->first();
+
+            if (!$cashRegister) {
+                throw ValidationException::withMessages([
+                    'cash_register_id' => 'درج الصندوق غير صالح أو غير نشط أو لا يتبع الفرع المحدد، أو أن حسابه النقدي غير نشط.',
+                ]);
+            }
+
+            $updateData = $validated;
+
+            $updateData['cash_register_id'] = $cashRegister->cash_register_id;
+
+            $terminal->update($updateData);
 
             return $terminal;
         });
 
-        $terminal->load('branch');
+        $terminal->load([
+            'branch',
+            'cashRegister.cashAccount',
+        ]);
 
         return response()->json([
             'message' => 'تم تعديل بيانات جهاز نقطة البيع بنجاح.',
@@ -305,6 +453,24 @@ class PosTerminalController extends Controller
                         'terminal' => 'لا يمكن تفعيل الجهاز لأن الفرع غير نشط.',
                     ]);
                 }
+
+                $cashRegisterIsValid = CashRegister::query()
+                    ->where('cash_register_id', $terminal->cash_register_id)
+                    ->where('company_id', $terminal->company_id)
+                    ->where('branch_id', $terminal->branch_id)
+                    ->where('is_active', true)
+                    ->whereHas('cashAccount', function ($query) use ($terminal) {
+                        $query->where('company_id', $terminal->company_id)
+                            ->where('branch_id', $terminal->branch_id)
+                            ->where('is_active', true);
+                    })
+                    ->exists();
+
+                if (!$cashRegisterIsValid) {
+                    throw ValidationException::withMessages([
+                        'terminal' => 'لا يمكن تفعيل الجهاز لعدم وجود درج صندوق صالح ونشط مرتبط به.',
+                    ]);
+                }
             }
 
             $terminal->update([
@@ -314,7 +480,10 @@ class PosTerminalController extends Controller
             return $terminal;
         });
 
-        $terminal->load('branch');
+        $terminal->load([
+            'branch',
+            'cashRegister.cashAccount',
+        ]);
 
         return response()->json([
             'message' => $terminal->is_active

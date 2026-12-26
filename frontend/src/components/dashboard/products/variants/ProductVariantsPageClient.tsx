@@ -271,7 +271,6 @@ export default function ProductVariantsPageClient({
       {/* Page Header */}
       <PageHeader
         title="متغيرات المنتج"
-        description={`إدارة المتغيرات الخاصة بالمنتج: ${product.product_name}`}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Button

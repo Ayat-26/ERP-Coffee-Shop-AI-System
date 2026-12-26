@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Plus, RefreshCw } from "lucide-react";
+import { Plus } from "lucide-react";
 
 import PageHeader from "@/components/dashboard/shared/PageHeader";
 import TableFilters from "@/components/dashboard/shared/TableFilters";
@@ -27,6 +27,7 @@ import type {
 
 const INITIAL_VALUES: PosTerminalFormValues = {
   branch_id: "",
+  cash_register_id: "",
   terminal_code: "",
   terminal_name: "",
   device_serial: "",
@@ -40,6 +41,10 @@ export default function PosTerminalsPage() {
   const {
     terminals,
     branches,
+    cashRegisters,
+    cashRegistersLoading,
+    cashRegistersError,
+    loadCashRegisters,
     filters,
     stats,
     paginatedTerminals,
@@ -58,8 +63,10 @@ export default function PosTerminalsPage() {
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogMode, setDialogMode] = useState<DialogMode>("create");
+
   const [dialogValues, setDialogValues] =
     useState<PosTerminalFormValues>(INITIAL_VALUES);
+
   const [dialogError, setDialogError] = useState("");
   const [dialogLoading, setDialogLoading] = useState(false);
 
@@ -68,38 +75,57 @@ export default function PosTerminalsPage() {
 
   const [confirmAction, setConfirmAction] =
     useState<ConfirmAction>(null);
+
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   const [actionError, setActionError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
+  // فتح نافذة إضافة جهاز جديد
   function openCreateDialog() {
+    const firstBranchId = branches[0]
+      ? String(branches[0].branch_id)
+      : "";
+
     setSelectedTerminal(null);
     setDialogMode("create");
+
     setDialogValues({
       ...INITIAL_VALUES,
-      branch_id: branches[0]
-        ? String(branches[0].branch_id)
-        : "",
+      branch_id: firstBranchId,
     });
+
     setDialogError("");
     setDialogOpen(true);
+
+    if (firstBranchId) {
+      void loadCashRegisters(Number(firstBranchId));
+    }
   }
 
+  // فتح نافذة تعديل الجهاز
   function openEditDialog(terminal: PosTerminal) {
     setSelectedTerminal(terminal);
     setDialogMode("edit");
+
     setDialogValues({
       branch_id: String(terminal.branch_id),
+      cash_register_id: terminal.cash_register_id
+        ? String(terminal.cash_register_id)
+        : "",
       terminal_code: terminal.terminal_code,
       terminal_name: terminal.terminal_name,
       device_serial: terminal.device_serial ?? "",
       is_active: terminal.is_active,
     });
+
     setDialogError("");
     setDialogOpen(true);
+
+    void loadCashRegisters(terminal.branch_id);
   }
 
+  // فتح نافذة عرض تفاصيل الجهاز
   async function openViewDialog(terminal: PosTerminal) {
     setSelectedTerminal(terminal);
     setDialogMode("view");
@@ -113,6 +139,9 @@ export default function PosTerminalsPage() {
 
       setDialogValues({
         branch_id: String(item.branch_id),
+        cash_register_id: item.cash_register_id
+          ? String(item.cash_register_id)
+          : "",
         terminal_code: item.terminal_code,
         terminal_name: item.terminal_name,
         device_serial: item.device_serial ?? "",
@@ -120,6 +149,9 @@ export default function PosTerminalsPage() {
       });
 
       setSelectedTerminal(item);
+
+      // تحميل أدراج الفرع الذي يتبع له الجهاز
+      await loadCashRegisters(item.branch_id);
     } catch (err) {
       setDialogError(
         err instanceof Error
@@ -140,6 +172,7 @@ export default function PosTerminalsPage() {
     setSelectedTerminal(null);
   }
 
+  // التعامل مع تغيير حقول النموذج
   function handleFormChange(
     field: keyof PosTerminalFormValues,
     value: string | boolean,
@@ -147,18 +180,52 @@ export default function PosTerminalsPage() {
     setDialogValues((current) => ({
       ...current,
       [field]: value,
+
+      // عند تغيير الفرع نمسح درج الصندوق السابق
+      ...(field === "branch_id"
+        ? { cash_register_id: "" }
+        : {}),
     }));
+
+    // تحميل أدراج الفرع الجديد
+    if (field === "branch_id") {
+      void loadCashRegisters(Number(value));
+    }
   }
 
+  // حفظ جهاز نقطة البيع
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const branchId = Number(dialogValues.branch_id);
+    const cashRegisterId = Number(dialogValues.cash_register_id);
+
     const terminalName = dialogValues.terminal_name.trim();
     const terminalCode = dialogValues.terminal_code.trim();
 
-    if (!branchId || !terminalName || !terminalCode) {
-      setDialogError("يرجى تعبئة الحقول المطلوبة.");
+    if (
+      !branchId ||
+      !cashRegisterId ||
+      !terminalName ||
+      !terminalCode
+    ) {
+      setDialogError(
+        "يرجى تعبئة الحقول المطلوبة واختيار درج الصندوق.",
+      );
+      return;
+    }
+
+    // التأكد من أن درج الصندوق تابع للفرع المختار
+    const selectedCashRegister = cashRegisters.find(
+      (register) =>
+        register.cash_register_id === cashRegisterId &&
+        register.branch_id === branchId,
+    );
+
+    if (!selectedCashRegister) {
+      setDialogError(
+        "درج الصندوق المختار لا يتبع الفرع المحدد. يرجى اختياره مرة أخرى.",
+      );
       return;
     }
 
@@ -179,6 +246,7 @@ export default function PosTerminalsPage() {
 
     const payload: PosTerminalPayload = {
       branch_id: branchId,
+      cash_register_id: cashRegisterId,
       terminal_name: terminalName,
       terminal_code: terminalCode,
       device_serial: dialogValues.device_serial.trim() || null,
@@ -190,6 +258,7 @@ export default function PosTerminalsPage() {
 
       if (dialogMode === "create") {
         const response = await createTerminal(payload);
+
         setSuccessMessage(
           response.message || "تمت إضافة جهاز نقطة البيع بنجاح.",
         );
@@ -198,6 +267,7 @@ export default function PosTerminalsPage() {
           selectedTerminal.terminal_id,
           payload,
         );
+
         setSuccessMessage(
           response.message || "تم تحديث بيانات الجهاز بنجاح.",
         );
@@ -225,6 +295,7 @@ export default function PosTerminalsPage() {
     setActionError("");
   }
 
+  // تنفيذ الحذف أو تغيير الحالة
   async function handleConfirmAction() {
     if (!selectedTerminal || !confirmAction) return;
 
@@ -280,20 +351,16 @@ export default function PosTerminalsPage() {
       <PageHeader
         title="أجهزة نقاط البيع"
         actions={
-          <>
-         
-
-            <Button
-              type="button"
-              variant="primary"
-              onClick={openCreateDialog}
-              className="h-10 px-4"
-              disabled={branches.length === 0}
-            >
-              <Plus size={18} />
-              إضافة جهاز
-            </Button>
-          </>
+          <Button
+            type="button"
+            variant="primary"
+            onClick={openCreateDialog}
+            className="h-10 px-4"
+            disabled={branches.length === 0}
+          >
+            <Plus size={18} />
+            إضافة جهاز
+          </Button>
         }
       />
 
@@ -303,6 +370,7 @@ export default function PosTerminalsPage() {
           className="flex items-center justify-between gap-3 rounded-lg border border-success/20 bg-success-light px-4 py-3 text-sm text-success"
         >
           <span>{successMessage}</span>
+
           <button
             type="button"
             onClick={() => setSuccessMessage("")}
@@ -319,6 +387,7 @@ export default function PosTerminalsPage() {
           className="flex items-center justify-between gap-3 rounded-lg border border-danger/20 bg-danger-light px-4 py-3 text-sm text-danger"
         >
           <span>{actionError}</span>
+
           <button
             type="button"
             onClick={() => setActionError("")}
@@ -335,6 +404,7 @@ export default function PosTerminalsPage() {
           className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-danger/20 bg-danger-light px-4 py-3 text-sm text-danger"
         >
           <span>{error}</span>
+
           <button
             type="button"
             onClick={() => void refresh()}
@@ -456,6 +526,9 @@ export default function PosTerminalsPage() {
         mode={dialogMode}
         values={dialogValues}
         branches={branches}
+        cashRegisters={cashRegisters}
+        cashRegistersLoading={cashRegistersLoading}
+        cashRegistersError={cashRegistersError}
         submitting={submitting || dialogLoading}
         error={dialogError}
         onClose={closeDialog}
@@ -467,6 +540,7 @@ export default function PosTerminalsPage() {
         open={confirmOpen}
         onClose={() => {
           if (submitting) return;
+
           setConfirmOpen(false);
           setConfirmAction(null);
           setSelectedTerminal(null);

@@ -171,7 +171,6 @@ export default function ProductsPage() {
       {/* Page Header */}
       <PageHeader
         title="المنتجات"
-        description="إدارة منتجات المنشأة ومتابعة بياناتها."
         actions={
           <Button
             type="button"

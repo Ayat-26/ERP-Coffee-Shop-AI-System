@@ -10,6 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
@@ -161,6 +162,12 @@ class ProductController extends Controller
                 'nullable',
                 'string',
             ],
+            'image' => [
+    'nullable',
+    'image',
+    'mimes:jpg,jpeg,png,webp',
+    'max:5120',
+],
 
             'product_kind' => [
                 'sometimes',
@@ -199,6 +206,9 @@ class ProductController extends Controller
             $validated['product_code'],
             $companyId
         );
+        $imagePath = $request->hasFile('image')
+    ? $request->file('image')->store('products', 'public')
+    : null;
 
         try {
             $product = Product::create([
@@ -207,6 +217,7 @@ class ProductController extends Controller
                 'product_code' => $validated['product_code'],
                 'product_name' => $validated['product_name'],
                 'description' => $validated['description'] ?? null,
+                'image' => $imagePath,
                 'product_kind' => $validated['product_kind']
                     ?? 'SELLABLE',
                 'is_active' => $validated['is_active'] ?? true,
@@ -225,6 +236,9 @@ class ProductController extends Controller
             ], 201);
 
         } catch (QueryException $exception) {
+            if ($imagePath) {
+    Storage::disk('public')->delete($imagePath);
+}
             return response()->json([
                 'status' => 'error',
                 'message' => 'تعذر إنشاء المنتج بسبب تعارض مع بيانات موجودة.',
@@ -349,9 +363,24 @@ class ProductController extends Controller
         if (array_key_exists('is_active', $validated)) {
             $data['is_active'] = $validated['is_active'];
         }
+        $oldImagePath = $product->image;
+$newImagePath = null;
+
+if ($request->hasFile('image')) {
+    $newImagePath = $request->file('image')->store(
+        'products',
+        'public'
+    );
+
+    $data['image'] = $newImagePath;
+}
 
         try {
             $product->update($data);
+
+if ($newImagePath && $oldImagePath) {
+    Storage::disk('public')->delete($oldImagePath);
+}
 
             $product->load(
                 'category:category_id,category_name'
@@ -366,6 +395,9 @@ class ProductController extends Controller
             ]);
 
         } catch (QueryException $exception) {
+            if ($newImagePath) {
+    Storage::disk('public')->delete($newImagePath);
+}
             return response()->json([
                 'status' => 'error',
                 'message' => 'تعذر تحديث المنتج بسبب تعارض مع بيانات موجودة.',
@@ -384,7 +416,13 @@ class ProductController extends Controller
         );
 
         try {
-            $product->delete();
+            $imagePath = $product->image;
+
+$product->delete();
+
+if ($imagePath) {
+    Storage::disk('public')->delete($imagePath);
+}
 
             return response()->json([
                 'status' => 'success',

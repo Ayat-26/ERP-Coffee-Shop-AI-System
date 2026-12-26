@@ -17,6 +17,7 @@ class PosTerminal extends Model
     protected $fillable = [
         'company_id',
         'branch_id',
+        'cash_register_id',
         'terminal_code',
         'terminal_name',
         'device_serial',
@@ -28,6 +29,7 @@ class PosTerminal extends Model
         return [
             'company_id' => 'integer',
             'branch_id' => 'integer',
+            'cash_register_id' => 'integer',
             'is_active' => 'boolean',
         ];
     }
@@ -49,12 +51,22 @@ class PosTerminal extends Model
             'branch_id'
         );
     }
+
+    public function cashRegister(): BelongsTo
+    {
+        return $this->belongsTo(
+            CashRegister::class,
+            'cash_register_id',
+            'cash_register_id'
+        );
+    }
+
     public function sessions(): HasMany
-{
-    return $this->hasMany(
-        PosSession::class,
-        'terminal_id',
-        'terminal_id'
-    );
-}
+    {
+        return $this->hasMany(
+            PosSession::class,
+            'terminal_id',
+            'terminal_id'
+        );
+    }
 }

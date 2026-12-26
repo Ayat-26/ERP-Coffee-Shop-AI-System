@@ -1,7 +1,13 @@
 
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 import { posTerminalService } from "@/services/pos-terminal.service";
 import { branchService } from "@/services/branch.service";
@@ -13,6 +19,7 @@ import type {
   PosTerminalFilters,
   PosTerminalPayload,
   PosTerminalStats,
+  CashRegisterOption,
 } from "@/types/pos-terminal";
 
 const INITIAL_FILTERS: PosTerminalFilters = {
@@ -26,6 +33,17 @@ const INITIAL_FILTERS: PosTerminalFilters = {
 export function usePosTerminals() {
   const [terminals, setTerminals] = useState<PosTerminal[]>([]);
   const [branches, setBranches] = useState<Branch[]>([]);
+
+  const [cashRegisters, setCashRegisters] = useState<
+    CashRegisterOption[]
+  >([]);
+
+  const [cashRegistersLoading, setCashRegistersLoading] =
+    useState(false);
+
+  const [cashRegistersError, setCashRegistersError] = useState("");
+
+  const cashRegistersRequestId = useRef(0);
 
   const [filters, setFilters] =
     useState<PosTerminalFilters>(INITIAL_FILTERS);
@@ -61,8 +79,49 @@ export function usePosTerminals() {
     void refresh();
   }, [refresh]);
 
+  const loadCashRegisters = useCallback(
+    async (branchId: number) => {
+      const requestId = ++cashRegistersRequestId.current;
+
+      if (!branchId) {
+        setCashRegisters([]);
+        setCashRegistersError("");
+        setCashRegistersLoading(false);
+        return;
+      }
+
+      try {
+        setCashRegistersLoading(true);
+        setCashRegistersError("");
+        setCashRegisters([]);
+
+        const response =
+          await posTerminalService.getCashRegisters(branchId);
+
+        if (requestId === cashRegistersRequestId.current) {
+          setCashRegisters(response.data ?? []);
+        }
+      } catch (err) {
+        if (requestId === cashRegistersRequestId.current) {
+          setCashRegisters([]);
+          setCashRegistersError(
+            err instanceof Error
+              ? err.message
+              : "تعذر تحميل أدراج الصندوق.",
+          );
+        }
+      } finally {
+        if (requestId === cashRegistersRequestId.current) {
+          setCashRegistersLoading(false);
+        }
+      }
+    },
+    [],
+  );
+
   const stats = useMemo<PosTerminalStats>(() => {
     const total = terminals.length;
+
     const active = terminals.filter(
       (terminal) => terminal.is_active,
     ).length;
@@ -147,10 +206,12 @@ export function usePosTerminals() {
     async (terminalId: number, payload: PosTerminalPayload) => {
       try {
         setSubmitting(true);
+
         const response = await posTerminalService.update(
           terminalId,
           payload,
         );
+
         await refresh();
         return response;
       } finally {
@@ -164,7 +225,10 @@ export function usePosTerminals() {
     async (terminalId: number) => {
       try {
         setSubmitting(true);
-        const response = await posTerminalService.delete(terminalId);
+
+        const response =
+          await posTerminalService.delete(terminalId);
+
         await refresh();
         return response;
       } finally {
@@ -178,8 +242,10 @@ export function usePosTerminals() {
     async (terminalId: number) => {
       try {
         setSubmitting(true);
+
         const response =
           await posTerminalService.toggleStatus(terminalId);
+
         await refresh();
         return response;
       } finally {
@@ -200,6 +266,11 @@ export function usePosTerminals() {
   return {
     terminals,
     branches,
+    cashRegisters,
+    cashRegistersLoading,
+    cashRegistersError,
+    loadCashRegisters,
+
     filters,
     stats,
     filteredTerminals,

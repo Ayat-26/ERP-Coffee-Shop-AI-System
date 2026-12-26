@@ -15,12 +15,15 @@ import {
 
 import useProductPrices from "@/hooks/useProductPrices";
 
+import { priceListsService } from "@/services/price-lists.service";
+
 import Button from "@/components/ui/Button";
 import FormField from "@/components/dashboard/forms/FormField";
 import FormDialog from "@/components/dashboard/forms/FormDialog";
 
 import type { ProductVariant } from "@/types/product-variant";
 import type { ProductPrice } from "@/types/product-price";
+import type { PriceList } from "@/types/price-list";
 
 interface ProductVariantPricesDialogProps {
   open: boolean;
@@ -56,10 +59,12 @@ export default function ProductVariantPricesDialog({
     deletePrice,
   } = useProductPrices(variantId);
 
+  const [priceLists, setPriceLists] = useState<PriceList[]>([]);
+  const [priceListsLoading, setPriceListsLoading] = useState(false);
+  const [priceListsError, setPriceListsError] = useState<string | null>(null);
+
   const [formOpen, setFormOpen] = useState(false);
-  const [editingPrice, setEditingPrice] = useState<ProductPrice | null>(
-    null,
-  );
+  const [editingPrice, setEditingPrice] = useState<ProductPrice | null>(null);
   const [form, setForm] = useState<PriceFormState>(initialForm);
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -69,7 +74,42 @@ export default function ProductVariantPricesDialog({
       setEditingPrice(null);
       setForm(initialForm);
       setFormError(null);
+      return;
     }
+
+    let cancelled = false;
+
+    const fetchPriceLists = async () => {
+      try {
+        setPriceListsLoading(true);
+        setPriceListsError(null);
+
+        const response = await priceListsService.getAll();
+
+        if (!cancelled) {
+          setPriceLists(response.data.items ?? []);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setPriceLists([]);
+          setPriceListsError(
+            err instanceof Error
+              ? err.message
+              : "حدث خطأ أثناء تحميل قوائم الأسعار.",
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setPriceListsLoading(false);
+        }
+      }
+    };
+
+    void fetchPriceLists();
+
+    return () => {
+      cancelled = true;
+    };
   }, [open]);
 
   if (!open || !variant) {
@@ -77,8 +117,16 @@ export default function ProductVariantPricesDialog({
   }
 
   const handleAdd = () => {
+    if (priceLists.length === 0) {
+      setFormError("لا توجد قوائم أسعار متاحة لإضافة السعر.");
+      return;
+    }
+
     setEditingPrice(null);
-    setForm(initialForm);
+    setForm({
+      ...initialForm,
+      price_list_id: String(priceLists[0].price_list_id),
+    });
     setFormError(null);
     setFormOpen(true);
   };
@@ -103,7 +151,7 @@ export default function ProductVariantPricesDialog({
     const unitPrice = Number(form.unit_price);
 
     if (!Number.isSafeInteger(priceListId) || priceListId <= 0) {
-      setFormError("أدخل رقم قائمة أسعار صحيحًا.");
+      setFormError("اختر قائمة أسعار صحيحة.");
       return;
     }
 
@@ -113,6 +161,18 @@ export default function ProductVariantPricesDialog({
       unitPrice < 0
     ) {
       setFormError("أدخل سعرًا صحيحًا لا يقل عن صفر.");
+      return;
+    }
+
+    const selectedListExists = priceLists.some(
+      (list) => list.price_list_id === priceListId,
+    );
+
+    const isCurrentEditingList =
+      editingPrice?.price_list_id === priceListId;
+
+    if (!selectedListExists && !isCurrentEditingList) {
+      setFormError("قائمة الأسعار المختارة غير متاحة.");
       return;
     }
 
@@ -154,6 +214,24 @@ export default function ProductVariantPricesDialog({
     setFormError(null);
   };
 
+  const availablePriceLists = [...priceLists];
+
+  if (
+    editingPrice &&
+    !availablePriceLists.some(
+      (list) => list.price_list_id === editingPrice.price_list_id,
+    )
+  ) {
+    availablePriceLists.push({
+      price_list_id: editingPrice.price_list_id,
+      price_list_name:
+        editingPrice.price_list?.price_list_name ??
+        `قائمة رقم ${editingPrice.price_list_id}`,
+      currency_code: editingPrice.price_list?.currency_code ?? "",
+      is_default: false,
+    });
+  }
+
   return (
     <>
       <div
@@ -174,7 +252,6 @@ export default function ProductVariantPricesDialog({
           aria-labelledby="variant-prices-title"
           className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-xl"
         >
-          {/* Header */}
           <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-4">
             <div className="flex items-start gap-3">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-light text-primary">
@@ -207,7 +284,6 @@ export default function ProductVariantPricesDialog({
             </Button>
           </div>
 
-          {/* Content */}
           <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -235,7 +311,11 @@ export default function ProductVariantPricesDialog({
                 <Button
                   type="button"
                   onClick={handleAdd}
-                  disabled={submitting}
+                  disabled={
+                    submitting ||
+                    priceListsLoading ||
+                    priceLists.length === 0
+                  }
                   className="!px-3"
                 >
                   <Plus size={16} />
@@ -243,6 +323,26 @@ export default function ProductVariantPricesDialog({
                 </Button>
               </div>
             </div>
+
+            {priceListsLoading && (
+              <p className="text-sm text-text-secondary">
+                جارٍ تحميل قوائم الأسعار...
+              </p>
+            )}
+
+            {priceListsError && (
+              <div className="rounded-lg border border-danger/20 bg-danger/5 px-4 py-3 text-sm text-danger">
+                {priceListsError}
+              </div>
+            )}
+
+            {!priceListsLoading &&
+              !priceListsError &&
+              priceLists.length === 0 && (
+                <div className="rounded-lg border border-warning/20 bg-warning/5 px-4 py-3 text-sm text-text-secondary">
+                  لا توجد قوائم أسعار نشطة متاحة لهذه الشركة. لا يمكن إضافة سعر قبل إنشاء قائمة أسعار وتفعيلها.
+                </div>
+              )}
 
             {error && (
               <div className="rounded-lg border border-danger/20 bg-danger/5 px-4 py-3 text-sm text-danger">
@@ -277,18 +377,9 @@ export default function ProductVariantPricesDialog({
                       <th className="px-4 py-3 font-medium">
                         قائمة الأسعار
                       </th>
-
-                      <th className="px-4 py-3 font-medium">
-                        العملة
-                      </th>
-
-                      <th className="px-4 py-3 font-medium">
-                        السعر
-                      </th>
-
-                      <th className="px-4 py-3 font-medium">
-                        الإجراءات
-                      </th>
+                      <th className="px-4 py-3 font-medium">العملة</th>
+                      <th className="px-4 py-3 font-medium">السعر</th>
+                      <th className="px-4 py-3 font-medium">الإجراءات</th>
                     </tr>
                   </thead>
 
@@ -350,7 +441,6 @@ export default function ProductVariantPricesDialog({
             )}
           </div>
 
-          {/* Footer */}
           <div className="flex justify-end border-t border-border px-5 py-4">
             <Button
               type="button"
@@ -364,13 +454,11 @@ export default function ProductVariantPricesDialog({
         </div>
       </div>
 
-      {/* Add / Edit Price Form */}
       <FormDialog
         open={formOpen}
         onClose={closeForm}
         onSubmit={handleSubmit}
         title={editingPrice ? "تعديل السعر" : "إضافة سعر جديد"}
-        description={`إدارة سعر المتغير: ${variant.variant_name}`}
         loading={submitting}
         submitLabel={editingPrice ? "حفظ التعديلات" : "إضافة السعر"}
         cancelLabel="إلغاء"
@@ -378,19 +466,17 @@ export default function ProductVariantPricesDialog({
         size="md"
       >
         <FormField
-          label="رقم قائمة الأسعار"
+          label="قائمة الأسعار"
           htmlFor="price-list-id"
           required
           error={formError?.includes("قائمة") ? formError : undefined}
-          hint="أدخل رقم قائمة الأسعار المرتبطة بهذا السعر."
+          hint="اختر قائمة الأسعار التي تريد ربط السعر بها."
         >
-          <input
+          <select
             id="price-list-id"
-            type="number"
-            min="1"
-            step="1"
             required
             value={form.price_list_id}
+            disabled={priceListsLoading || availablePriceLists.length === 0}
             onChange={(event) => {
               setFormError(null);
               setForm((current) => ({
@@ -398,18 +484,29 @@ export default function ProductVariantPricesDialog({
                 price_list_id: event.target.value,
               }));
             }}
-            placeholder="أدخل رقم القائمة"
-            className="h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-foreground outline-none transition-colors placeholder:text-text-muted focus:border-accent focus:ring-2 focus:ring-accent/10"
-          />
+            className="h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-foreground outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/10 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <option value="" disabled>
+              اختر قائمة الأسعار
+            </option>
+
+            {availablePriceLists.map((list) => (
+              <option
+                key={list.price_list_id}
+                value={String(list.price_list_id)}
+              >
+                {list.price_list_name} ({list.currency_code})
+                {list.is_default ? " - افتراضية" : ""}
+              </option>
+            ))}
+          </select>
         </FormField>
 
         <FormField
           label="سعر الوحدة"
           htmlFor="unit-price"
           required
-          error={
-            formError?.includes("سعرًا") ? formError : undefined
-          }
+          error={formError?.includes("سعرًا") ? formError : undefined}
           hint="يمكن إدخال السعر بأربع خانات عشرية."
         >
           <input

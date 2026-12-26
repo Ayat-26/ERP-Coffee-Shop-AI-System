@@ -99,7 +99,6 @@ export default function ProductVariantDialog({
         onClose={handleClose}
         onSubmit={handleSubmit}
         title="تفاصيل المتغير"
-        description="عرض بيانات متغير المنتج وأسعاره."
         cancelLabel="إغلاق"
         showSubmit={false}
         size="md"
@@ -176,11 +175,7 @@ export default function ProductVariantDialog({
       onClose={handleClose}
       onSubmit={handleSubmit}
       title={isEdit ? "تعديل المتغير" : "إضافة متغير جديد"}
-      description={
-        isEdit
-          ? "قم بتحديث بيانات المتغير ثم احفظ التغييرات."
-          : "أدخل بيانات المتغير الجديد للمنتج."
-      }
+   
       submitLabel={isEdit ? "حفظ التعديلات" : "إضافة المتغير"}
       loadingLabel="جارٍ الحفظ..."
       loading={submitting}

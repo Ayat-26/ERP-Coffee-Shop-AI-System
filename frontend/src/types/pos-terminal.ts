@@ -10,6 +10,7 @@ export type PosTerminalStatusFilter =
 
 export interface PosTerminalFormValues {
   branch_id: string;
+  cash_register_id: string;
   terminal_code: string;
   terminal_name: string;
   device_serial: string;
@@ -18,6 +19,7 @@ export interface PosTerminalFormValues {
 
 export interface PosTerminalPayload {
   branch_id: number;
+  cash_register_id: number;
   terminal_code: string;
   terminal_name: string;
   device_serial: string | null;
@@ -51,4 +53,16 @@ export interface PosTerminalListResponse {
 
 export interface PosTerminalDeleteResponse {
   message: string;
+}
+
+export interface CashRegisterOption {
+  cash_register_id: number;
+  register_code: string;
+  register_name: string;
+  branch_id: number;
+}
+
+export interface CashRegistersResponse {
+  message: string;
+  data: CashRegisterOption[];
 }

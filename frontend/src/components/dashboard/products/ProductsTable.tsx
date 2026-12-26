@@ -61,9 +61,17 @@ export default function ProductsTable({
       title: "المنتج",
       render: (product: Product) => (
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-light text-primary">
-            <Package size={18} />
-          </div>
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-primary-light text-primary">
+  {product.image_url ? (
+    <img
+      src={product.image_url}
+      alt={product.product_name}
+      className="h-full w-full object-cover"
+    />
+  ) : (
+    <Package size={18} />
+  )}
+</div>
 
           <div className="min-w-0">
             <p className="truncate font-semibold text-foreground">
