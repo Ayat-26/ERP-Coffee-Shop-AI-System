@@ -352,7 +352,7 @@ export default function ProductModifierOptions({
                       </span>
 
                       <span
-                        dir="ltr"
+                        dir="rtl"
                         className="text-xs font-semibold text-text-secondary"
                       >
                         {Number(option.price_delta).toFixed(2)}

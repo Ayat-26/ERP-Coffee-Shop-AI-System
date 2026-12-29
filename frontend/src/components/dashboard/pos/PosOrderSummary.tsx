@@ -38,7 +38,7 @@ export default function PosOrderSummary({
         </span>
 
         <span
-          dir="ltr"
+          dir="rtl"
           className="text-sm font-semibold tabular-nums text-foreground"
         >
           {formatQuantity(itemCount)}
@@ -51,7 +51,7 @@ export default function PosOrderSummary({
         </span>
 
         <span
-          dir="ltr"
+          dir="rtl"
           className="text-sm font-medium tabular-nums text-foreground"
         >
           {formatMoney(subtotal)} ر.ي
@@ -65,7 +65,7 @@ export default function PosOrderSummary({
           </span>
 
           <span
-            dir="ltr"
+            dir="rtl"
             className="text-sm font-medium tabular-nums text-danger"
           >
             - {formatMoney(discount)} ر.ي
@@ -80,7 +80,7 @@ export default function PosOrderSummary({
           </span>
 
           <span
-            dir="ltr"
+            dir="rtl"
             className="text-sm font-medium tabular-nums text-foreground"
           >
             {formatMoney(deliveryFee)} ر.ي
@@ -95,7 +95,7 @@ export default function PosOrderSummary({
           </span>
 
           <span
-            dir="ltr"
+            dir="rtl"
             className="text-lg font-bold tabular-nums text-accent"
           >
             {formatMoney(total)} ر.ي

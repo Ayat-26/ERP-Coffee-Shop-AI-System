@@ -23,6 +23,7 @@ import Button from "@/components/ui/Button";
 import SearchInput from "@/components/dashboard/shared/SearchInput";
 import TableFilters from "@/components/dashboard/shared/TableFilters";
 import Pagination from "@/components/dashboard/shared/Pagination";
+import Tabs from "@/components/dashboard/shared/Tabs";
 
 import { useProduction } from "@/hooks/useProduction";
 
@@ -258,56 +259,34 @@ export default function ProductionPage() {
         }
       />
 
-      {/* تبويبات الإنتاج */}
-      <div
-        role="tablist"
-        aria-label="أقسام الإنتاج"
-        className="flex flex-wrap gap-2 border-b border-border"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "create"}
-          onClick={() => setActiveTab("create")}
-          className={`
-            inline-flex items-center gap-2 border-b-2 px-4 py-3
-            text-sm font-medium transition-colors
-            ${
-              activeTab === "create"
-                ? "border-primary text-primary"
-                : "border-transparent text-text-secondary hover:text-foreground"
-            }
-          `}
-        >
-          <Factory size={17} />
-          إنشاء أمر إنتاج
-        </button>
+{/* تبويبات الإنتاج */}
+<Tabs
+  ariaLabel="أقسام الإنتاج"
+  activeTab={activeTab}
+  onChange={(tabId) => {
+    if (tabId === "create") {
+      setActiveTab("create");
+      return;
+    }
 
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "list"}
-          onClick={handleOpenWorkOrders}
-          className={`
-            inline-flex items-center gap-2 border-b-2 px-4 py-3
-            text-sm font-medium transition-colors
-            ${
-              activeTab === "list"
-                ? "border-primary text-primary"
-                : "border-transparent text-text-secondary hover:text-foreground"
-            }
-          `}
-        >
-          <ClipboardList size={17} />
-          أوامر الإنتاج
-
-          {pagination && (
-            <span className="rounded-full bg-surface-secondary px-2 py-0.5 text-xs text-text-secondary">
-              {pagination.total}
-            </span>
-          )}
-        </button>
-      </div>
+    if (tabId === "list") {
+      handleOpenWorkOrders();
+    }
+  }}
+  tabs={[
+    {
+      id: "create",
+      label: "إنشاء أمر إنتاج",
+      icon: <Factory size={17} />,
+    },
+    {
+      id: "list",
+      label: "أوامر الإنتاج",
+      icon: <ClipboardList size={17} />,
+      count: pagination?.total,
+    },
+  ]}
+/>
 
       {/* رسائل العمليات */}
       {actionError && (

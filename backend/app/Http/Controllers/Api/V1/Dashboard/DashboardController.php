@@ -19,7 +19,7 @@ class DashboardController extends Controller
 
         $orders = Order::where('company_id', $companyId)
             ->with([
-                'customer:customer_id,customer_name',
+                'customer:customer_id,full_name',
                 'branch:branch_id,branch_name',
             ])
             ->withSum([
@@ -45,7 +45,7 @@ class DashboardController extends Controller
                 return [
                     'order_id' => $order->order_id,
                     'order_number' => $order->order_no,
-                    'customer_name' => $order->customer?->customer_name,
+                    'customer_name' => $order->customer?->full_name,
                     'branch_name' => $order->branch?->branch_name,
                     'total_amount' => $total,
                     'status' => $order->status,

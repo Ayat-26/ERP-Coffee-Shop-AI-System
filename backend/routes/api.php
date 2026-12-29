@@ -38,6 +38,13 @@ use App\Http\Controllers\Api\V1\POS\PosOrderController;
 use App\Http\Controllers\Api\V1\POS\PosPaymentController;
 use App\Http\Controllers\Api\V1\POS\PosOrderStatusController;
 use App\Http\Controllers\Api\V1\Product\PriceListController;
+use App\Http\Controllers\Api\V1\POS\PaymentController;
+use App\Http\Controllers\Api\V1\Workforce\WorkShiftController;
+use App\Http\Controllers\Api\V1\POS\CafeTableController;
+use App\Http\Controllers\Api\V1\Reservation\ReservationController;
+use App\Http\Controllers\Api\V1\Delivery\DeliveryController;
+use App\Http\Controllers\Api\V1\Delivery\DeliveryPersonnelController;
+
 /*
 |--------------------------------------------------------------------------
 | API Routes - Coffee ERP
@@ -716,6 +723,7 @@ Route::prefix('v1/pos/products')
     });
 
 
+
 // =========================================================
 // طلبات نقطة البيع (POS Orders) - محمية
 // =========================================================
@@ -723,38 +731,257 @@ Route::prefix('v1/pos/orders')
     ->middleware('auth:sanctum')
     ->group(function () {
 
+        // عرض قائمة الطلبات
         Route::get('/', [
             PosOrderController::class,
             'index',
         ]);
 
+        // إنشاء طلب جديد
         Route::post('/', [
             PosOrderController::class,
             'store',
         ]);
 
+        // عرض تفاصيل الطلب
         Route::get('/{orderId}', [
             PosOrderController::class,
             'show',
         ])->whereNumber('orderId');
-                // تغيير حالة طلب نقطة البيع
+
+        // تغيير حالة الطلب
         Route::patch('/{orderId}/status', [
             PosOrderStatusController::class,
             'update',
         ])->whereNumber('orderId');
 
+        // تسجيل دفعة للطلب
+        Route::post('/{orderId}/payments', [
+            PosPaymentController::class,
+            'store',
+        ])->whereNumber('orderId');
+
     });
 
 
-    Route::prefix('v1/pos/orders')->middleware('auth:sanctum')->group(function () {
-    Route::get('/', [PosOrderController::class, 'index']);
-    Route::post('/', [PosOrderController::class, 'store']);
 
-    Route::post('/{orderId}/payments', [
-        PosPaymentController::class,
-        'store'
-    ])->whereNumber('orderId');
 
-    Route::get('/{orderId}', [PosOrderController::class, 'show'])
-        ->whereNumber('orderId');
-});
+// =========================================================
+// المدفوعات (Payments) - محمية
+// =========================================================
+
+Route::prefix('v1/payments')
+    ->middleware('auth:sanctum')
+    ->group(function () {
+
+        Route::get('/', [
+            PaymentController::class,
+            'index',
+        ]);
+
+        Route::get('/{paymentId}', [
+            PaymentController::class,
+            'show',
+        ])->whereNumber('paymentId');
+
+    });
+
+
+    // =========================================================
+// قوالب الورديات (Work Shifts) - محمية
+// =========================================================
+Route::prefix('v1/work-shifts')
+    ->middleware('auth:sanctum')
+    ->group(function () {
+
+        Route::get('/', [
+            WorkShiftController::class,
+            'index',
+        ]);
+
+        Route::post('/', [
+            WorkShiftController::class,
+            'store',
+        ]);
+
+        Route::get('/{id}', [
+            WorkShiftController::class,
+            'show',
+        ])->whereNumber('id');
+
+        Route::put('/{id}', [
+            WorkShiftController::class,
+            'update',
+        ])->whereNumber('id');
+
+        Route::patch('/{id}/toggle-status', [
+            WorkShiftController::class,
+            'toggleStatus',
+        ])->whereNumber('id');
+
+        Route::delete('/{id}', [
+            WorkShiftController::class,
+            'destroy',
+        ])->whereNumber('id');
+    });
+
+
+    // =========================================================
+// طاولات المقهى (Cafe Tables) - محمية
+// =========================================================
+Route::prefix('v1/cafe-tables')
+    ->middleware('auth:sanctum')
+    ->group(function () {
+
+        Route::get('/', [
+            CafeTableController::class,
+            'index',
+        ]);
+
+        Route::post('/', [
+            CafeTableController::class,
+            'store',
+        ]);
+
+        Route::get('/{id}', [
+            CafeTableController::class,
+            'show',
+        ])->whereNumber('id');
+
+        Route::put('/{id}', [
+            CafeTableController::class,
+            'update',
+        ])->whereNumber('id');
+
+        Route::delete('/{id}', [
+            CafeTableController::class,
+            'destroy',
+        ])->whereNumber('id');
+    });
+
+    // =========================================================
+// الحجوزات (Reservations) - محمية
+// =========================================================
+
+Route::prefix('v1/reservations')
+    ->middleware('auth:sanctum')
+    ->group(function () {
+
+        Route::get('/', [
+            ReservationController::class,
+            'index',
+        ]);
+
+        Route::post('/', [
+            ReservationController::class,
+            'store',
+        ]);
+        Route::get('/customers', [
+    ReservationController::class,
+    'customers',
+]);
+
+        Route::get('/{id}', [
+            ReservationController::class,
+            'show',
+        ])->whereNumber('id');
+
+        Route::put('/{id}', [
+            ReservationController::class,
+            'update',
+        ])->whereNumber('id');
+
+        Route::delete('/{id}', [
+            ReservationController::class,
+            'destroy',
+        ])->whereNumber('id');
+    });
+
+
+    // =========================================================
+// مسارات التوصيل (Deliveries) - محمية
+// =========================================================
+
+Route::prefix('v1/deliveries')
+    ->middleware('auth:sanctum')
+    ->group(function () {
+
+        // عرض التوصيلات والإحصائيات
+        Route::get('/', [DeliveryController::class, 'index']);
+
+        // طلبات التوصيل المتاحة
+        Route::get('/available-orders', [
+            DeliveryController::class,
+            'availableOrders',
+        ]);
+
+        // مندوبي التوصيل النشطين
+        Route::get('/personnel', [
+            DeliveryController::class,
+            'personnel',
+        ]);
+
+        // عناوين العميل
+        Route::get('/addresses', [
+            DeliveryController::class,
+            'addresses',
+        ]);
+
+        // إنشاء عملية توصيل
+        Route::post('/', [
+            DeliveryController::class,
+            'store',
+        ]);
+
+        // تفاصيل عملية توصيل
+        Route::get('/{id}', [
+            DeliveryController::class,
+            'show',
+        ])->whereNumber('id');
+
+        // تعديل بيانات التوصيل والحالة
+        Route::put('/{id}', [
+            DeliveryController::class,
+            'update',
+        ])->whereNumber('id');
+    });
+
+
+// =========================================================
+// مسارات مندوبي التوصيل (Delivery Personnel) - محمية
+// =========================================================
+
+Route::prefix('v1/delivery-personnel')
+    ->middleware('auth:sanctum')
+    ->group(function () {
+
+        // عرض المندوبين والإحصائيات
+        Route::get('/', [
+            DeliveryPersonnelController::class,
+            'index',
+        ]);
+
+        // إضافة مندوب
+        Route::post('/', [
+            DeliveryPersonnelController::class,
+            'store',
+        ]);
+
+        // تفاصيل مندوب
+        Route::get('/{id}', [
+            DeliveryPersonnelController::class,
+            'show',
+        ])->whereNumber('id');
+
+        // تعديل بيانات مندوب
+        Route::put('/{id}', [
+            DeliveryPersonnelController::class,
+            'update',
+        ])->whereNumber('id');
+
+        // تعطيل مندوب
+        Route::delete('/{id}', [
+            DeliveryPersonnelController::class,
+            'destroy',
+        ])->whereNumber('id');
+    });

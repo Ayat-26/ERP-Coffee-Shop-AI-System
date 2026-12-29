@@ -80,7 +80,6 @@ export default function DashboardSidebar({
           fixed right-0 top-0 z-[60]
           flex h-dvh
           flex-col overflow-hidden
-          rounded-l-3xl
           border-l border-white/10
           bg-primary-dark
           shadow-xl
@@ -139,7 +138,7 @@ export default function DashboardSidebar({
     {!collapsed && (
       <div className="min-w-0">
         <h1
-          dir="ltr"
+          dir="rtl"
           className="
             truncate text-lg font-extrabold
             tracking-[0.1em] leading-none text-white

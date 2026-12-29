@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, Receipt, Banknote, Wallet } from "lucide-react";
 
 import type {
@@ -12,8 +13,11 @@ import type {
 } from "@/types/pos";
 
 import { posService } from "@/services/pos.service";
+import { reservationService } from "@/services/reservation.service";
 
 import FormDialog from "@/components/dashboard/forms/FormDialog";
+import Input from "@/components/ui/Input";
+import Select from "@/components/ui/Select";
 
 import type { FormEvent } from "react";
 
@@ -29,7 +33,15 @@ interface PosCheckoutDialogProps {
   subtotal: number;
   total: number;
   branchId: number;
+  tableId: number | null;
   onSuccess: () => void;
+}
+
+interface PosCustomerOption {
+  customer_id: number;
+  customer_no: string;
+  full_name: string;
+  phone: string | null;
 }
 
 const formatMoney = (value: number | string | null | undefined) => {
@@ -53,6 +65,7 @@ export default function PosCheckoutDialog({
   session,
   items,
   orderType,
+  tableId,
   discount,
   deliveryFee,
   notes,
@@ -72,6 +85,15 @@ export default function PosCheckoutDialog({
   const [error, setError] = useState("");
   const [statusWarning, setStatusWarning] = useState("");
 
+  // بيانات العميل لطلبات التوصيل.
+  const [customerSearch, setCustomerSearch] = useState("");
+  const [customers, setCustomers] = useState<PosCustomerOption[]>([]);
+  const [customerId, setCustomerId] = useState<number | null>(null);
+  const [selectedCustomer, setSelectedCustomer] =
+    useState<PosCustomerOption | null>(null);
+  const [customersLoading, setCustomersLoading] = useState(false);
+  const [customersError, setCustomersError] = useState("");
+
   // يمنع تنفيذ الطلب أكثر من مرة قبل تحديث حالة React.
   const submittingRef = useRef(false);
 
@@ -82,6 +104,51 @@ export default function PosCheckoutDialog({
     ? Number(paymentResult.change_amount)
     : Math.max(received - orderTotal, 0);
 
+  // إخفاء الباقي عندما يكون الطلب توصيلاً وتوجد رسوم توصيل.
+  const hideDeliveryChange =
+    orderType === "DELIVERY" && deliveryFee > 0;
+
+  // جلب العملاء النشطين عند فتح الدفع لطلب توصيل.
+  useEffect(() => {
+    if (!open || orderType !== "DELIVERY" || createdOrder) {
+      return;
+    }
+
+    let active = true;
+
+    const loadCustomers = async () => {
+      setCustomersLoading(true);
+      setCustomersError("");
+
+      try {
+        const response =
+          await reservationService.getCustomers(customerSearch);
+
+        if (active) {
+          setCustomers(response.data.items);
+        }
+      } catch (err) {
+        if (active) {
+          setCustomersError(
+            err instanceof Error
+              ? err.message
+              : "تعذر تحميل قائمة العملاء."
+          );
+        }
+      } finally {
+        if (active) {
+          setCustomersLoading(false);
+        }
+      }
+    };
+
+    void loadCustomers();
+
+    return () => {
+      active = false;
+    };
+  }, [open, orderType, customerSearch, createdOrder]);
+
   const resetDialog = () => {
     setAmountReceived("");
     setCreatedOrder(null);
@@ -89,6 +156,11 @@ export default function PosCheckoutDialog({
     setIdempotencyKey("");
     setError("");
     setStatusWarning("");
+    setCustomerSearch("");
+    setCustomers([]);
+    setCustomerId(null);
+    setSelectedCustomer(null);
+    setCustomersError("");
     setLoading(false);
     submittingRef.current = false;
   };
@@ -101,11 +173,10 @@ export default function PosCheckoutDialog({
   };
 
   const handleSubmit = async (
-  event: FormEvent<HTMLFormElement>
-) => {
-  event.preventDefault();
+    event: FormEvent<HTMLFormElement>
+  ) => {
+    event.preventDefault();
 
-  if (submittingRef.current) return;
     if (submittingRef.current) return;
 
     setError("");
@@ -132,6 +203,15 @@ export default function PosCheckoutDialog({
     }
 
     if (
+      orderType === "DELIVERY" &&
+      !createdOrder &&
+      (!customerId || customerId <= 0)
+    ) {
+      setError("يرجى اختيار العميل قبل إتمام طلب التوصيل.");
+      return;
+    }
+
+    if (
       amountReceived.trim() === "" ||
       !Number.isFinite(received) ||
       received <= 0
@@ -150,22 +230,25 @@ export default function PosCheckoutDialog({
       // إذا فشل الدفع، نحتفظ بالطلب لإعادة المحاولة.
       if (!order) {
         const response = await posService.createOrder({
-  branch_id: branchId,
-  session_id: session.session_id,
-  order_type: orderType,
-  currency_code: "YER",
-  exchange_rate_to_base: 1,
-  discount_tx: discount,
-  delivery_fee_tx:
-    orderType === "DELIVERY" ? deliveryFee : 0,
-  notes: notes.trim() || undefined,
-  items: items.map((item) => ({
-    variant_id: item.variant_id,
-    quantity: item.quantity,
-    unit_price_tx: item.unit_price,
-    discount_tx: 0,
-  })),
-});
+          branch_id: branchId,
+          session_id: session.session_id,
+          customer_id:
+            orderType === "DELIVERY" ? customerId : null,
+          order_type: orderType,
+          table_id: orderType === "DINE_IN" ? tableId : null,
+          currency_code: "YER",
+          exchange_rate_to_base: 1,
+          discount_tx: discount,
+          delivery_fee_tx:
+            orderType === "DELIVERY" ? deliveryFee : 0,
+          notes: notes.trim() || undefined,
+          items: items.map((item) => ({
+            variant_id: item.variant_id,
+            quantity: item.quantity,
+            unit_price_tx: item.unit_price,
+            discount_tx: 0,
+          })),
+        });
 
         order = response.data;
 
@@ -253,13 +336,24 @@ export default function PosCheckoutDialog({
     0
   );
 
+  const customerOptions = [...customers];
+
+  if (
+    selectedCustomer &&
+    !customerOptions.some(
+      (customer) =>
+        customer.customer_id === selectedCustomer.customer_id
+    )
+  ) {
+    customerOptions.unshift(selectedCustomer);
+  }
+
   return (
     <FormDialog
       open={open}
       onClose={handleClose}
       onSubmit={handleSubmit}
       title={paymentResult ? "تم تسجيل الدفع" : "إتمام الطلب والدفع"}
-   
       loading={loading}
       disabled={loading}
       submitLabel={paymentResult ? "إنهاء العملية" : "تأكيد الدفع"}
@@ -270,6 +364,87 @@ export default function PosCheckoutDialog({
       <div className="space-y-4" dir="rtl">
         {!paymentResult ? (
           <>
+            {/* اختيار العميل لطلبات التوصيل */}
+            {orderType === "DELIVERY" && (
+              <div className="space-y-3 rounded-xl border border-border bg-surface p-4">
+                <h3 className="text-sm font-bold text-foreground">
+                  بيانات عميل التوصيل
+                </h3>
+
+                <Input
+                  label="البحث عن العميل"
+                  placeholder="ابحث بالاسم أو رقم الهاتف أو رقم العميل"
+                  value={customerSearch}
+                  onChange={(event) =>
+                    setCustomerSearch(event.target.value)
+                  }
+                  disabled={loading || Boolean(createdOrder)}
+                />
+
+                <Select
+                  label="العميل"
+                  placeholder={
+                    customersLoading
+                      ? "جارٍ تحميل العملاء..."
+                      : "اختر العميل"
+                  }
+                  value={customerId ?? ""}
+                  disabled={
+                    loading ||
+                    customersLoading ||
+                    Boolean(createdOrder)
+                  }
+                  options={customerOptions.map((customer) => ({
+                    label: `${customer.full_name} - ${customer.customer_no}${
+                      customer.phone ? ` - ${customer.phone}` : ""
+                    }`,
+                    value: customer.customer_id,
+                  }))}
+                  onChange={(event) => {
+                    const value = event.target.value;
+                    const id = value ? Number(value) : null;
+
+                    setCustomerId(id);
+                    setSelectedCustomer(
+                      customers.find(
+                        (customer) => customer.customer_id === id
+                      ) ??
+                        customerOptions.find(
+                          (customer) => customer.customer_id === id
+                        ) ??
+                        null
+                    );
+                  }}
+                />
+
+                {customersLoading && (
+                  <p className="text-xs text-text-secondary">
+                    جارٍ تحميل قائمة العملاء...
+                  </p>
+                )}
+
+                {customersError && (
+                  <p className="text-xs text-danger" role="alert">
+                    {customersError}
+                  </p>
+                )}
+
+                {!customersLoading &&
+                  !customersError &&
+                  customers.length === 0 && (
+                    <p className="text-xs text-text-secondary">
+                      لا يوجد عملاء مطابقون للبحث.
+                    </p>
+                  )}
+
+                {createdOrder && selectedCustomer && (
+                  <p className="text-xs text-text-secondary">
+                    العميل المحدد: {selectedCustomer.full_name}
+                  </p>
+                )}
+              </div>
+            )}
+
             {/* ملخص الطلب */}
             <div className="rounded-xl border border-border bg-surface p-4">
               <div className="flex items-center gap-2 border-b border-border pb-3">
@@ -290,7 +465,7 @@ export default function PosCheckoutDialog({
                 </span>
 
                 <span
-                  dir="ltr"
+                  dir="rtl"
                   className="font-semibold tabular-nums text-foreground"
                 >
                   {formatNumber(productCount)}
@@ -303,7 +478,7 @@ export default function PosCheckoutDialog({
                 </span>
 
                 <span
-                  dir="ltr"
+                  dir="rtl"
                   className="text-sm font-medium tabular-nums text-foreground"
                 >
                   {formatMoney(subtotal)} ر.ي
@@ -317,7 +492,7 @@ export default function PosCheckoutDialog({
                   </span>
 
                   <span
-                    dir="ltr"
+                    dir="rtl"
                     className="text-sm font-medium tabular-nums text-danger"
                   >
                     - {formatMoney(discount)} ر.ي
@@ -332,7 +507,7 @@ export default function PosCheckoutDialog({
                   </span>
 
                   <span
-                    dir="ltr"
+                    dir="rtl"
                     className="text-sm font-medium tabular-nums text-foreground"
                   >
                     {formatMoney(deliveryFee)} ر.ي
@@ -346,7 +521,7 @@ export default function PosCheckoutDialog({
                 </span>
 
                 <span
-                  dir="ltr"
+                  dir="rtl"
                   className="text-lg font-bold tabular-nums text-accent"
                 >
                   {formatMoney(total)} ر.ي
@@ -373,7 +548,7 @@ export default function PosCheckoutDialog({
                     </p>
 
                     <p
-                      dir="ltr"
+                      dir="rtl"
                       className="mt-1 text-sm font-bold text-foreground"
                     >
                       {createdOrder.order_no}
@@ -386,7 +561,7 @@ export default function PosCheckoutDialog({
                     </p>
 
                     <p
-                      dir="ltr"
+                      dir="rtl"
                       className="mt-1 text-lg font-bold tabular-nums text-accent"
                     >
                       {formatMoney(createdOrder.total_tx)} ر.ي
@@ -417,7 +592,7 @@ export default function PosCheckoutDialog({
                   type="number"
                   min="0"
                   step="0.01"
-                  dir="ltr"
+                  dir="rtl"
                   lang="en"
                   inputMode="decimal"
                   value={amountReceived}
@@ -453,7 +628,7 @@ export default function PosCheckoutDialog({
             </div>
 
             {/* حساب الباقي */}
-            {createdOrder && (
+            {createdOrder && !hideDeliveryChange && (
               <div className="rounded-xl border border-border bg-surface-secondary p-4">
                 <div className="flex items-center justify-between gap-3 text-sm">
                   <span className="text-text-secondary">
@@ -461,7 +636,7 @@ export default function PosCheckoutDialog({
                   </span>
 
                   <span
-                    dir="ltr"
+                    dir="rtl"
                     className="font-semibold tabular-nums text-foreground"
                   >
                     {formatMoney(orderTotal)} ر.ي
@@ -474,7 +649,7 @@ export default function PosCheckoutDialog({
                   </span>
 
                   <span
-                    dir="ltr"
+                    dir="rtl"
                     className="font-bold tabular-nums text-success"
                   >
                     {formatMoney(changeAmount)} ر.ي
@@ -517,7 +692,7 @@ export default function PosCheckoutDialog({
               </p>
 
               <p
-                dir="ltr"
+                dir="rtl"
                 className="mt-1 font-bold text-foreground"
               >
                 {createdOrder?.order_no}
@@ -548,7 +723,7 @@ export default function PosCheckoutDialog({
                 </span>
 
                 <span
-                  dir="ltr"
+                  dir="rtl"
                   className="font-semibold tabular-nums text-foreground"
                 >
                   {formatMoney(paymentResult.received_amount)} ر.ي
@@ -561,26 +736,30 @@ export default function PosCheckoutDialog({
                 </span>
 
                 <span
-                  dir="ltr"
+                  dir="rtl"
                   className="font-semibold tabular-nums text-foreground"
                 >
                   {formatMoney(paymentResult.payment_amount)} ر.ي
                 </span>
               </div>
 
-              <div className="flex justify-between gap-3 border-t border-border pt-4">
-                <span className="font-bold text-foreground">
-                  الباقي للعميل
-                </span>
+              {!hideDeliveryChange && (
+                <div className="flex justify-between gap-3 border-t border-border pt-4">
+                  <span className="font-bold text-foreground">
+                    الباقي للعميل
+                  </span>
 
-                <span
-                  dir="ltr"
-                  className="text-lg font-bold tabular-nums text-success"
-                >
-                  {formatMoney(paymentResult.change_amount)} ر.ي
-                </span>
-              </div>
+                  <span
+                    dir="rtl"
+                    className="text-lg font-bold tabular-nums text-success"
+                  >
+                    {formatMoney(paymentResult.change_amount)} ر.ي
+                  </span>
+                </div>
+              )}
             </div>
+
+           
 
             {paymentResult.duplicate && (
               <div
@@ -588,16 +767,6 @@ export default function PosCheckoutDialog({
                 className="rounded-lg border border-info/20 bg-info/5 p-3 text-sm text-info"
               >
                 هذه العملية مسجلة مسبقاً، وتم استرجاع سجل الدفع الموجود دون إنشاء دفعة جديدة.
-              </div>
-            )}
-
-            {statusWarning && (
-              <div
-                role="status"
-                className="rounded-lg border border-warning/20 bg-warning/5 p-3 text-sm text-warning"
-              >
-                تم تسجيل الدفع، لكن تعذر تحديث حالة الطلب:{" "}
-                {statusWarning}
               </div>
             )}
           </div>

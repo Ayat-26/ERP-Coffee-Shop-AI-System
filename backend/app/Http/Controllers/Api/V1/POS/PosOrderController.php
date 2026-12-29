@@ -16,6 +16,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use App\Models\CafeTable;
 use Throwable;
 
 class PosOrderController extends Controller
@@ -41,6 +42,8 @@ class PosOrderController extends Controller
             ],
             'search' => ['nullable', 'string', 'max:100'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
+           
+
         ]);
 
         $accessibleBranches = DB::table('erp.user_branch_access')
@@ -110,11 +113,12 @@ class PosOrderController extends Controller
                 'min:1',
             ],
 
-            'customer_id' => [
-                'nullable',
-                'integer',
-                'min:1',
-            ],
+           'customer_id' => [
+    'nullable',
+    'required_if:order_type,DELIVERY',
+    'integer',
+    'min:1',
+],
 
             'notes' => [
                 'nullable',
@@ -127,6 +131,19 @@ class PosOrderController extends Controller
                 'array',
                 'min:1',
             ],
+            'order_type' => [
+    'required',
+    'string',
+    'in:DINE_IN,TAKEAWAY,DELIVERY',
+],
+
+'table_id' => [
+    'nullable',
+    'required_if:order_type,DINE_IN',
+    'prohibited_unless:order_type,DINE_IN',
+    'integer',
+    'min:1',
+],
 
             'items.*.variant_id' => [
                 'required',
@@ -245,6 +262,30 @@ class PosOrderController extends Controller
                 }
 
                 $branchId = (int) $session->terminal->branch_id;
+
+                /*
+ * التحقق من الطاولة عند اختيار DINE_IN.
+ */
+$tableId = null;
+
+if ($validated['order_type'] === 'DINE_IN') {
+    $table = CafeTable::query()
+        ->where('table_id', $validated['table_id'])
+        ->where('branch_id', $branchId)
+        ->where('status', 'AVAILABLE')
+        ->lockForUpdate()
+        ->first();
+
+    if (!$table) {
+        throw ValidationException::withMessages([
+            'table_id' => [
+                'الطاولة غير متاحة أو لا تتبع فرع جلسة نقطة البيع الحالية.',
+            ],
+        ]);
+    }
+
+    $tableId = (int) $table->table_id;
+}
 
                 /*
                  * 3. التحقق من صلاحية المستخدم للمعاملة في الفرع.
@@ -945,9 +986,9 @@ class PosOrderController extends Controller
                     'customer_id' => $customerId,
                     'cashier_employee_id' => $employee->employee_id,
                     'shift_id' => $shiftId,
-                    'table_id' => null,
+                    'table_id' => $tableId,
                     'pos_session_id' => $session->session_id,
-                    'order_type' => 'TAKEAWAY',
+                    'order_type' => $validated['order_type'],
                     'status' => 'DRAFT',
                     'currency_code' => $currencyCode,
                     'exchange_rate_to_base' => $exchangeRate,

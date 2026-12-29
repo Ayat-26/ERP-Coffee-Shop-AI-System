@@ -1,7 +1,6 @@
 
 "use client";
 
-import { useMemo, useState } from "react";
 import { ShoppingCart, X } from "lucide-react";
 
 import { usePosCart } from "@/hooks/usePosCart";
@@ -16,6 +15,10 @@ import PosCloseSessionDialog from "@/components/dashboard/pos/PosCloseSessionDia
 
 import LoadingState from "@/components/dashboard/shared/LoadingState";
 import PageHeader from "@/components/dashboard/shared/PageHeader";
+import { useEffect, useMemo, useState } from "react";
+
+import { cafeTablesService } from "@/services/cafe-tables.service";
+import type { CafeTable } from "@/types/cafe-table";
 
 export default function PosWorkspace() {
   const {
@@ -46,6 +49,8 @@ export default function PosWorkspace() {
     setDiscount,
     setDeliveryFee,
     setNotes,
+    tableId,
+    setTableId,
   } = usePosCart();
 
   const [checkoutOpen, setCheckoutOpen] = useState(false);
@@ -64,6 +69,60 @@ export default function PosWorkspace() {
       ) ?? currentSession?.terminal,
     [terminals, currentSession]
   );
+
+  const branchId =
+  currentSession?.terminal?.branch_id ??
+  activeTerminal?.branch_id ??
+  0;
+
+const [availableTables, setAvailableTables] = useState<CafeTable[]>([]);
+const [tablesLoading, setTablesLoading] = useState(false);
+const [tablesError, setTablesError] = useState<string | null>(null);
+
+useEffect(() => {
+  if (!hasSession || !branchId) {
+    setAvailableTables([]);
+    setTableId(null);
+    return;
+  }
+
+  let cancelled = false;
+
+  const loadTables = async () => {
+    setTablesLoading(true);
+    setTablesError(null);
+
+    try {
+      const response = await cafeTablesService.getAll({
+        search: "",
+        branch_id: String(branchId),
+        status: "AVAILABLE",
+        page: 1,
+        per_page: 100,
+      });
+
+      if (!cancelled) {
+        setAvailableTables(response.data.items);
+      }
+    } catch {
+      if (!cancelled) {
+        setAvailableTables([]);
+        setTablesError("تعذر تحميل الطاولات المتاحة.");
+      }
+    } finally {
+      if (!cancelled) {
+        setTablesLoading(false);
+      }
+    }
+  };
+
+  setTableId(null);
+  loadTables();
+
+  return () => {
+    cancelled = true;
+  };
+}, [hasSession, branchId, setTableId]);
 
   const formatMoney = (value: number) =>
     new Intl.NumberFormat("en-US", {
@@ -197,28 +256,33 @@ if (!hasSession) {
             </button>
           </div>
 
-          <PosCart
-            items={items}
-            orderType={orderType}
-            discount={discount}
-            deliveryFee={deliveryFee}
-            notes={notes}
-            subtotal={subtotal}
-            total={total}
-            itemCount={itemCount}
-            onIncrement={increment}
-            onDecrement={decrement}
-            onRemove={removeItem}
-            onOrderTypeChange={setOrderType}
-            onDiscountChange={setDiscount}
-            onDeliveryFeeChange={setDeliveryFee}
-            onNotesChange={setNotes}
-            onClear={clearCart}
-            onCheckout={() => {
-              setCartOpen(false);
-              setCheckoutOpen(true);
-            }}
-          />
+         <PosCart
+  items={items}
+  orderType={orderType}
+  tableId={tableId}
+  tables={availableTables}
+  tablesLoading={tablesLoading}
+  tablesError={tablesError}
+  onTableChange={setTableId}
+  discount={discount}
+  deliveryFee={deliveryFee}
+  notes={notes}
+  subtotal={subtotal}
+  total={total}
+  itemCount={itemCount}
+  onIncrement={increment}
+  onDecrement={decrement}
+  onRemove={removeItem}
+  onOrderTypeChange={setOrderType}
+  onDiscountChange={setDiscount}
+  onDeliveryFeeChange={setDeliveryFee}
+  onNotesChange={setNotes}
+  onClear={clearCart}
+  onCheckout={() => {
+    setCartOpen(false);
+    setCheckoutOpen(true);
+  }}
+/>
         </aside>
       </div>
 
@@ -245,7 +309,7 @@ if (!hasSession) {
           <ShoppingCart size={19} className="text-white" />
 
           <span
-            dir="ltr"
+            dir="rtl"
             className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1 text-[10px] font-bold text-primary"
           >
             {itemCount}
@@ -263,7 +327,7 @@ if (!hasSession) {
       </span>
 
       <span
-        dir="ltr"
+        dir="rtl"
         className="shrink-0 text-sm font-bold tabular-nums text-white"
       >
         {formatMoney(total)} ر.ي
@@ -281,6 +345,7 @@ if (!hasSession) {
     currentSession!.terminal?.branch_id ??
     0
   }
+  tableId={tableId}
   items={items}
   orderType={orderType}
   discount={discount}

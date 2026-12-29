@@ -13,17 +13,18 @@ interface RecentOrdersProps {
 
 function getOrderStatus(status: string) {
   const statuses: Record<string, string> = {
-    pending: "قيد الانتظار",
-    confirmed: "مؤكد",
-    preparing: "قيد التحضير",
-    ready: "جاهز",
-    completed: "مكتمل",
-    delivered: "تم التوصيل",
-    cancelled: "ملغي",
-    rejected: "مرفوض",
+    DRAFT: "مسودة",
+    PENDING: "قيد الانتظار",
+    CONFIRMED: "مؤكد",
+    PREPARING: "قيد التحضير",
+    READY: "جاهز",
+    COMPLETED: "مكتمل",
+    DELIVERED: "تم التوصيل",
+    CANCELLED: "ملغي",
+    REJECTED: "مرفوض",
   };
 
-  return statuses[status] ?? status;
+  return statuses[status.toUpperCase()] ?? status;
 }
 
 function getPaymentStatus(status: string) {

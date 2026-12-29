@@ -96,7 +96,7 @@ export default function PosProductCard({
 
           <p className="mt-1 truncate text-[10px] text-text-muted sm:text-xs">
             رمز المنتج:{" "}
-            <span dir="ltr" className="inline-block tabular-nums">
+            <span dir="rtl" className="inline-block tabular-nums">
               {product.product_code || "—"}
             </span>
           </p>
@@ -164,7 +164,7 @@ export default function PosProductCard({
 
             {selectedVariant ? (
               <p
-                dir="ltr"
+                dir="rtl"
                 className="mt-1 truncate text-left text-xs font-bold tabular-nums text-accent sm:text-sm"
               >
                 {formatPrice(selectedVariant.unit_price)} ر.ي

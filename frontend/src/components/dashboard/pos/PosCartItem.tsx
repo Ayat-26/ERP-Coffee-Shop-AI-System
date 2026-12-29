@@ -40,7 +40,7 @@ export default function PosCartItem({
           </p>
 
           <p
-            dir="ltr"
+            dir="rtl"
             className="mt-2 text-left text-xs tabular-nums text-text-secondary"
           >
             {formatMoney(item.unit_price)} ر.ي ×{" "}
@@ -50,7 +50,7 @@ export default function PosCartItem({
 
         <div className="shrink-0 text-left">
           <p
-            dir="ltr"
+            dir="rtl"
             className="text-sm font-bold tabular-nums text-accent"
           >
             {formatMoney(item.unit_price * item.quantity)} ر.ي
@@ -84,7 +84,7 @@ export default function PosCartItem({
           </button>
 
           <span
-            dir="ltr"
+            dir="rtl"
             className="min-w-6 text-center text-sm font-semibold tabular-nums text-foreground"
           >
             {formatQuantity(item.quantity)}

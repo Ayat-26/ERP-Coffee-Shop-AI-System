@@ -30,9 +30,18 @@ export function usePosCart() {
   const [items, setItems] = useState<PosCartItem[]>([]);
   const [orderType, setOrderType] =
     useState<PosOrderType>("TAKEAWAY");
+  const [tableId, setTableId] = useState<number | null>(null);
   const [discount, setDiscount] = useState(0);
   const [deliveryFee, setDeliveryFee] = useState(0);
   const [notes, setNotes] = useState("");
+
+  const changeOrderType = useCallback((type: PosOrderType) => {
+    setOrderType(type);
+
+    if (type !== "DINE_IN") {
+      setTableId(null);
+    }
+  }, []);
 
   const addItem = useCallback(
     (product: PosProduct, variant: PosVariant) => {
@@ -138,6 +147,7 @@ export function usePosCart() {
     setDeliveryFee(0);
     setNotes("");
     setOrderType("TAKEAWAY");
+    setTableId(null);
   }, []);
 
   const subtotal = useMemo(
@@ -166,6 +176,8 @@ export function usePosCart() {
   return {
     items,
     orderType,
+    tableId,
+    setTableId,
     discount: safeDiscount,
     deliveryFee: safeDeliveryFee,
     notes,
@@ -180,7 +192,7 @@ export function usePosCart() {
     updateNotes,
     removeItem,
     clearCart,
-    setOrderType,
+    setOrderType: changeOrderType,
     setDiscount,
     setDeliveryFee,
     setNotes,

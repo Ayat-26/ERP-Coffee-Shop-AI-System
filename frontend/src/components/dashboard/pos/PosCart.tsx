@@ -5,6 +5,7 @@ import type {
   PosCartItem as CartItemType,
   PosOrderType,
 } from "@/types/pos";
+import type { CafeTable } from "@/types/cafe-table";
 
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
@@ -16,12 +17,17 @@ import PosOrderSummary from "@/components/dashboard/pos/PosOrderSummary";
 interface PosCartProps {
   items: CartItemType[];
   orderType: PosOrderType;
+  tableId: number | null;
+  tables: CafeTable[];
+  tablesLoading: boolean;
+  tablesError: string | null;
   discount: number;
   deliveryFee: number;
   notes: string;
   subtotal: number;
   total: number;
   itemCount: number;
+  onTableChange: (value: number | null) => void;
   onIncrement: (variantId: number) => void;
   onDecrement: (variantId: number) => void;
   onRemove: (variantId: number) => void;
@@ -47,12 +53,17 @@ const formatNumber = (value: number) =>
 export default function PosCart({
   items,
   orderType,
+  tableId,
+  tables,
+  tablesLoading,
+  tablesError,
   discount,
   deliveryFee,
   notes,
   subtotal,
   total,
   itemCount,
+  onTableChange,
   onIncrement,
   onDecrement,
   onRemove,
@@ -64,6 +75,10 @@ export default function PosCart({
   onCheckout,
 }: PosCartProps) {
   const hasItems = items.length > 0;
+  const requiresTable = orderType === "DINE_IN";
+  const selectedTableExists = tables.some(
+    (table) => table.table_id === tableId
+  );
 
   const handleDiscountChange = (value: string) => {
     const amount = Number(value);
@@ -124,6 +139,56 @@ export default function PosCart({
           />
         </div>
 
+        {requiresTable && (
+          <div>
+            <label className="mb-2 block text-sm font-medium text-foreground">
+              اختر طاولة <span className="text-danger">*</span>
+            </label>
+
+            <Select
+              options={[
+                ...tables.map((table) => ({
+                  label: `${table.table_code} - ${formatNumber(table.capacity)} مقاعد`,
+                  value: String(table.table_id),
+                })),
+              ]}
+              value={selectedTableExists ? String(tableId) : ""}
+              onChange={(event) =>
+                onTableChange(
+                  event.target.value
+                    ? Number(event.target.value)
+                    : null
+                )
+              }
+              disabled={tablesLoading || tables.length === 0}
+            />
+
+            {tablesLoading && (
+              <p className="mt-2 text-xs text-text-secondary">
+                جارٍ تحميل الطاولات...
+              </p>
+            )}
+
+            {tablesError && (
+              <p className="mt-2 text-xs text-danger">
+                {tablesError}
+              </p>
+            )}
+
+            {!tablesLoading && !tablesError && tables.length === 0 && (
+              <p className="mt-2 text-xs text-danger">
+                لا توجد طاولات متاحة في هذا الفرع.
+              </p>
+            )}
+
+            {!tablesLoading && tableId !== null && !selectedTableExists && (
+              <p className="mt-2 text-xs text-danger">
+                الطاولة المختارة لم تعد متاحة، يرجى اختيار طاولة أخرى.
+              </p>
+            )}
+          </div>
+        )}
+
         {!hasItems ? (
           <div className="py-5">
             <EmptyState
@@ -158,7 +223,7 @@ export default function PosCart({
               id="pos-discount"
               type="number"
               lang="en"
-              dir="ltr"
+              dir="rtl"
               min="0"
               max={subtotal}
               step="0.01"
@@ -184,7 +249,7 @@ export default function PosCart({
                 id="pos-delivery-fee"
                 type="number"
                 lang="en"
-                dir="ltr"
+                dir="rtl"
                 min="0"
                 step="0.01"
                 value={deliveryFee}
@@ -226,7 +291,12 @@ export default function PosCart({
         <Button
           type="button"
           variant="primary"
-          disabled={!hasItems || total <= 0}
+          disabled={
+            !hasItems ||
+            total <= 0 ||
+            (requiresTable &&
+              (tablesLoading || !selectedTableExists || Boolean(tablesError)))
+          }
           onClick={onCheckout}
           className="w-full"
         >

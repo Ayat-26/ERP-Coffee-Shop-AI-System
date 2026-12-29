@@ -138,6 +138,7 @@ export interface PosCreateOrderPayload {
   discount_tx: number;
   delivery_fee_tx: number;
   notes?: string | null;
+  table_id?: number | null;
   items: PosOrderItemInput[];
 }
 
@@ -176,6 +177,7 @@ export interface PosOrder {
   pos_session_id: number;
   order_type: string;
   status: PosOrderStatus;
+  table_id: number | null;
   currency_code: string;
   exchange_rate_to_base: string | number;
   subtotal_tx: string | number;

@@ -202,11 +202,11 @@ export default function PosProductCatalog({
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface px-3 py-3 sm:px-4">
               <p className="text-xs text-text-secondary sm:text-sm">
                 الصفحة{" "}
-                <span dir="ltr" className="font-semibold tabular-nums">
+                <span dir="rtl" className="font-semibold tabular-nums">
                   {formatNumber(currentPage)}
                 </span>
                 {" "}من{" "}
-                <span dir="ltr" className="font-semibold tabular-nums">
+                <span dir="rtl" className="font-semibold tabular-nums">
                   {formatNumber(lastPage)}
                 </span>
               </p>
