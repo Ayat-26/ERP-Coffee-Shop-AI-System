@@ -258,7 +258,6 @@ export default function DeliveriesTable({
       />
 
       {!loading && deliveries.length > 0 && (
-        <div className="overflow-hidden rounded-lg border border-border bg-surface">
           <Pagination
             currentPage={pagination.current_page}
             totalPages={pagination.last_page}
@@ -267,7 +266,6 @@ export default function DeliveriesTable({
             onPageChange={onPageChange}
             disabled={submitting}
           />
-        </div>
       )}
     </div>
   );

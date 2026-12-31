@@ -145,7 +145,6 @@ export default function IngredientsTable({
       />
 
       {!loading && ingredients.length > 0 && (
-        <div className="mt-4">
           <Pagination
             currentPage={pagination.current_page}
             totalPages={pagination.last_page}
@@ -154,7 +153,6 @@ export default function IngredientsTable({
             onPageChange={onPageChange}
             disabled={submitting}
           />
-        </div>
       )}
     </div>
   );

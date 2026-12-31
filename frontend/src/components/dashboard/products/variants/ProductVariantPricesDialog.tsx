@@ -442,14 +442,7 @@ export default function ProductVariantPricesDialog({
           </div>
 
           <div className="flex justify-end border-t border-border px-5 py-4">
-            <Button
-              type="button"
-              variant="filter"
-              onClick={onClose}
-              disabled={submitting || formOpen}
-            >
-              إغلاق
-            </Button>
+           
           </div>
         </div>
       </div>

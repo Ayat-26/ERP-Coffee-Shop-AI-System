@@ -44,6 +44,10 @@ use App\Http\Controllers\Api\V1\POS\CafeTableController;
 use App\Http\Controllers\Api\V1\Reservation\ReservationController;
 use App\Http\Controllers\Api\V1\Delivery\DeliveryController;
 use App\Http\Controllers\Api\V1\Delivery\DeliveryPersonnelController;
+use App\Http\Controllers\Api\V1\Customer\CustomerController;
+use App\Http\Controllers\Api\V1\Customer\CustomerAddressController;
+use App\Http\Controllers\Api\V1\Customer\CustomerFeedbackController;
+use App\Http\Controllers\Api\V1\Sales\InvoiceController;
 
 /*
 |--------------------------------------------------------------------------
@@ -984,4 +988,126 @@ Route::prefix('v1/delivery-personnel')
             DeliveryPersonnelController::class,
             'destroy',
         ])->whereNumber('id');
+    });
+
+    // =========================================================
+// العملاء وعناوينهم وآراؤهم (Customers) - محمية
+// =========================================================
+
+Route::prefix('v1/customers')
+    ->middleware('auth:sanctum')
+    ->group(function () {
+
+        // العملاء
+        Route::get('/', [CustomerController::class, 'index']);
+        Route::post('/', [CustomerController::class, 'store']);
+
+        Route::get('/{customerId}', [
+            CustomerController::class,
+            'show',
+        ])->whereNumber('customerId');
+
+        Route::put('/{customerId}', [
+            CustomerController::class,
+            'update',
+        ])->whereNumber('customerId');
+
+        Route::delete('/{customerId}', [
+            CustomerController::class,
+            'destroy',
+        ])->whereNumber('customerId');
+
+        // عناوين العميل
+        Route::get('/{customerId}/addresses', [
+            CustomerAddressController::class,
+            'index',
+        ])->whereNumber('customerId');
+
+        Route::post('/{customerId}/addresses', [
+            CustomerAddressController::class,
+            'store',
+        ])->whereNumber('customerId');
+
+        Route::get('/{customerId}/addresses/{addressId}', [
+            CustomerAddressController::class,
+            'show',
+        ])->whereNumber(['customerId', 'addressId']);
+
+        Route::put('/{customerId}/addresses/{addressId}', [
+            CustomerAddressController::class,
+            'update',
+        ])->whereNumber(['customerId', 'addressId']);
+
+        Route::delete('/{customerId}/addresses/{addressId}', [
+            CustomerAddressController::class,
+            'destroy',
+        ])->whereNumber(['customerId', 'addressId']);
+
+    });
+
+// =========================================================
+// آراء العملاء (Customer Feedback) - محمية
+// =========================================================
+
+Route::prefix('v1/customer-feedback')
+    ->middleware('auth:sanctum')
+    ->group(function () {
+
+        Route::get('/', [CustomerFeedbackController::class, 'index']);
+        Route::post('/', [CustomerFeedbackController::class, 'store']);
+
+        Route::get('/{feedbackId}', [
+            CustomerFeedbackController::class,
+            'show',
+        ])->whereNumber('feedbackId');
+
+        Route::put('/{feedbackId}', [
+            CustomerFeedbackController::class,
+            'update',
+        ])->whereNumber('feedbackId');
+
+        Route::delete('/{feedbackId}', [
+            CustomerFeedbackController::class,
+            'destroy',
+        ])->whereNumber('feedbackId');
+
+    });
+
+    // =========================================================
+// الفواتير (Invoices) - محمية
+// =========================================================
+
+Route::prefix('v1/invoices')
+    ->middleware('auth:sanctum')
+    ->group(function () {
+
+        // قائمة الفواتير والإحصائيات
+        Route::get('/', [
+            InvoiceController::class,
+            'index',
+        ]);
+
+        Route::post('/{invoiceId}/cancel', [
+    InvoiceController::class,
+    'cancel',
+]);
+        // الطلبات المتاحة لإنشاء الفواتير
+Route::get('/available-orders', [
+    InvoiceController::class,
+    'availableOrders',
+]);
+
+Route::get('/{invoiceId}/pdf', [InvoiceController::class, 'pdf']);
+
+Route::get('/by-order/{orderId}', [
+    InvoiceController::class,
+    'showByOrder',
+]);
+
+        // تفاصيل الفاتورة وبنودها
+        Route::get('/{invoiceId}', [
+            InvoiceController::class,
+            'show',
+        ])->whereNumber('invoiceId');
+
     });

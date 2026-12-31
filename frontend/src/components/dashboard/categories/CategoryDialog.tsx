@@ -82,7 +82,6 @@ export default function CategoryDialog({
         onClose={handleClose}
         onSubmit={handleSubmit}
         title="تفاصيل التصنيف"
-        cancelLabel="إغلاق"
         showSubmit={false}
         size="md"
       >

@@ -16,7 +16,7 @@ class Invoice extends Model
 
     protected $keyType = 'int';
 
-    public $timestamps = false;
+    public $timestamps = true;
 
     protected $fillable = [
         'order_id',
@@ -36,6 +36,8 @@ class Invoice extends Model
         'invoice_id' => 'integer',
         'order_id' => 'integer',
         'issued_at' => 'datetime',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime', 
         'exchange_rate_to_base' => 'decimal:10',
         'subtotal_tx' => 'decimal:4',
         'tax_tx' => 'decimal:4',
@@ -54,6 +56,14 @@ class Invoice extends Model
             'order_id'
         );
     }
+    public function items(): HasMany
+{
+    return $this->hasMany(
+        InvoiceItem::class,
+        'invoice_id',
+        'invoice_id'
+    );
+}
 
     public function currency(): BelongsTo
     {

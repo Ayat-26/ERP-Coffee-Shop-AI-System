@@ -152,7 +152,6 @@ export default function OrderDialog({
       onClose={onClose}
       onSubmit={(event) => event.preventDefault()}
       title="تفاصيل الطلب"
-      cancelLabel="إغلاق"
       showSubmit={false}
       size="xl"
     >

@@ -474,7 +474,6 @@ export default function ProductionPage() {
           {!workOrdersLoading &&
             filteredWorkOrders.length > 0 &&
             pagination && (
-              <div className="overflow-hidden rounded-lg border border-border bg-surface">
                 <Pagination
                   currentPage={pagination.current_page}
                   totalPages={pagination.last_page}
@@ -483,7 +482,6 @@ export default function ProductionPage() {
                   onPageChange={handlePageChange}
                   disabled={approvingWorkOrderId !== null}
                 />
-              </div>
             )}
         </div>
       )}

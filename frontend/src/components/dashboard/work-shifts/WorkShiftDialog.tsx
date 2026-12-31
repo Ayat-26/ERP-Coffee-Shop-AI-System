@@ -107,7 +107,6 @@ export default function WorkShiftDialog({
       submitLabel={
         mode === "create" ? "إضافة الوردية" : "حفظ التعديلات"
       }
-      cancelLabel={isViewMode ? "إغلاق" : "إلغاء"}
       loadingLabel="جارٍ الحفظ..."
       size="md"
     >

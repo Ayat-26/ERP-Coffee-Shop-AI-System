@@ -142,7 +142,6 @@ export default function CategoriesTable({
 
       {/* Pagination - Separate from Table */}
       {!loading && categories.length > 0 && (
-        <div className="overflow-hidden rounded-lg border border-border bg-surface">
           <Pagination
             currentPage={pagination.current_page}
             totalPages={pagination.last_page}
@@ -151,7 +150,6 @@ export default function CategoriesTable({
             onPageChange={onPageChange}
             disabled={submitting}
           />
-        </div>
       )}
     </div>
   );

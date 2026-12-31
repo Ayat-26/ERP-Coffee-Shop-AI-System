@@ -449,7 +449,6 @@ function handleCloseDetails() {
 
             {/* Pagination */}
             {!loading && orders.length > 0 && (
-              <div className="overflow-hidden rounded-lg border border-border bg-surface">
                 <Pagination
                   currentPage={pagination.current_page}
                   totalPages={pagination.last_page}
@@ -459,7 +458,6 @@ function handleCloseDetails() {
                     updateFilters({ page })
                   }
                 />
-              </div>
             )}
           </div>
         </>

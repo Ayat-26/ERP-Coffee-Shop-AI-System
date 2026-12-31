@@ -135,7 +135,6 @@ export default function PersonnelDialog({
         onClose={handleClose}
         onSubmit={handleSubmit}
         title="تفاصيل مندوب التوصيل"
-        cancelLabel="إغلاق"
         showSubmit={false}
         size="md"
       >

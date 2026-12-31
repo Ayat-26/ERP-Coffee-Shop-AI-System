@@ -161,7 +161,6 @@ export default function ProductModifiersTable({
       />
 
       {!loading && modifiers.length > 0 && (
-        <div className="overflow-hidden rounded-lg border border-border bg-surface">
           <Pagination
             currentPage={pagination.current_page}
             totalPages={pagination.last_page}
@@ -170,7 +169,6 @@ export default function ProductModifiersTable({
             onPageChange={onPageChange}
             disabled={submitting}
           />
-        </div>
       )}
     </div>
   );

@@ -35,29 +35,55 @@ class Customer extends Model
 
     public function company(): BelongsTo
     {
-        return $this->belongsTo(Company::class, 'company_id', 'company_id');
+        return $this->belongsTo(
+            Company::class,
+            'company_id',
+            'company_id'
+        );
     }
 
     public function orders(): HasMany
     {
-        return $this->hasMany(Order::class, 'customer_id', 'customer_id');
+        return $this->hasMany(
+            Order::class,
+            'customer_id',
+            'customer_id'
+        );
     }
 
     public function segmentations(): HasMany
-{
-    return $this->hasMany(
-        CustomerSegmentation::class,
-        'customer_id',
-        'customer_id'
-    );
-}
+    {
+        return $this->hasMany(
+            CustomerSegmentation::class,
+            'customer_id',
+            'customer_id'
+        );
+    }
 
-public function receipts(): HasMany
-{
-    return $this->hasMany(
-        CustomerReceipt::class,
-        'customer_id',
-        'customer_id'
-    );
-}
+    public function receipts(): HasMany
+    {
+        return $this->hasMany(
+            CustomerReceipt::class,
+            'customer_id',
+            'customer_id'
+        );
+    }
+
+    public function addresses(): HasMany
+    {
+        return $this->hasMany(
+            CustomerAddress::class,
+            'customer_id',
+            'customer_id'
+        );
+    }
+
+    public function feedback(): HasMany
+    {
+        return $this->hasMany(
+            CustomerFeedback::class,
+            'customer_id',
+            'customer_id'
+        );
+    }
 }

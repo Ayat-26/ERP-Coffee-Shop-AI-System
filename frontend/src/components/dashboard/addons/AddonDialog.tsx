@@ -95,7 +95,6 @@ export default function AddonDialog({
         onClose={handleClose}
         onSubmit={handleSubmit}
         title="تفاصيل الإضافة"
-        cancelLabel="إغلاق"
         showSubmit={false}
         size="md"
       >

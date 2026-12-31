@@ -128,7 +128,6 @@ export default function CafeTableDialog({
         onClose={handleClose}
         onSubmit={handleSubmit}
         title="تفاصيل الطاولة"
-        cancelLabel="إغلاق"
         showSubmit={false}
         size="md"
       >

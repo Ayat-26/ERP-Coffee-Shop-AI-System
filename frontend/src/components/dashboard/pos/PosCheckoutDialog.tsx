@@ -18,6 +18,8 @@ import { reservationService } from "@/services/reservation.service";
 import FormDialog from "@/components/dashboard/forms/FormDialog";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
+import Button from "@/components/ui/Button";
+
 
 import type { FormEvent } from "react";
 
@@ -34,7 +36,9 @@ interface PosCheckoutDialogProps {
   total: number;
   branchId: number;
   tableId: number | null;
-  onSuccess: () => void;
+    onSuccess: () => void;
+  onViewInvoice: (orderId: number) => void;
+  onPrintInvoice: (orderId: number) => void;
 }
 
 interface PosCustomerOption {
@@ -69,10 +73,12 @@ export default function PosCheckoutDialog({
   discount,
   deliveryFee,
   notes,
-  subtotal,
+   subtotal,
   total,
   branchId,
   onSuccess,
+  onViewInvoice,
+  onPrintInvoice,
 }: PosCheckoutDialogProps) {
   const [amountReceived, setAmountReceived] = useState("");
   const [createdOrder, setCreatedOrder] = useState<PosOrder | null>(null);
@@ -349,18 +355,40 @@ export default function PosCheckoutDialog({
   }
 
   return (
-    <FormDialog
-      open={open}
-      onClose={handleClose}
-      onSubmit={handleSubmit}
-      title={paymentResult ? "تم تسجيل الدفع" : "إتمام الطلب والدفع"}
-      loading={loading}
-      disabled={loading}
-      submitLabel={paymentResult ? "إنهاء العملية" : "تأكيد الدفع"}
-      cancelLabel="إلغاء"
-      loadingLabel="جارٍ تنفيذ العملية..."
-      size="md"
-    >
+  <FormDialog
+  open={open}
+  onClose={handleClose}
+  onSubmit={handleSubmit}
+  title={paymentResult ? "تم تسجيل الدفع" : "إتمام الطلب والدفع"}
+  loading={loading}
+  disabled={loading}
+  submitLabel="تأكيد الدفع"
+  cancelLabel="إلغاء"
+  loadingLabel="جارٍ تنفيذ العملية..."
+  size="md"
+  showSubmit={!paymentResult}
+  footerActions={
+    paymentResult && createdOrder ? (
+      <>
+        <Button
+          type="button"
+          variant="filter"
+          onClick={() => onViewInvoice(createdOrder.order_id)}
+        >
+          عرض الفاتورة
+        </Button>
+
+        <Button
+          type="button"
+          variant="primary"
+          onClick={() => onPrintInvoice(createdOrder.order_id)}
+        >
+          طباعة الفاتورة
+        </Button>
+      </>
+    ) : undefined
+  }
+>
       <div className="space-y-4" dir="rtl">
         {!paymentResult ? (
           <>

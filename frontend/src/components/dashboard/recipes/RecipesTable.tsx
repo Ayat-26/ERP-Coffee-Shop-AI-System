@@ -222,7 +222,6 @@ export default function RecipesTable({
 
       {/* Pagination */}
       {!loading && recipes.length > 0 && (
-        <div className="overflow-hidden rounded-lg border border-border bg-surface">
           <Pagination
             currentPage={pagination.current_page}
             totalPages={pagination.last_page}
@@ -231,7 +230,6 @@ export default function RecipesTable({
             onPageChange={onPageChange}
             disabled={submitting}
           />
-        </div>
       )}
     </div>
   );

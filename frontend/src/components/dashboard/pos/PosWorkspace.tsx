@@ -20,6 +20,10 @@ import { useEffect, useMemo, useState } from "react";
 import { cafeTablesService } from "@/services/cafe-tables.service";
 import type { CafeTable } from "@/types/cafe-table";
 
+import InvoiceDialog from "@/components/dashboard/invoices/InvoiceDialog";
+import { invoicesService } from "@/services/invoices.service";
+import type { Invoice } from "@/types/invoice";
+
 export default function PosWorkspace() {
   const {
     terminals,
@@ -55,6 +59,10 @@ export default function PosWorkspace() {
 
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [closeSessionOpen, setCloseSessionOpen] = useState(false);
+  const [invoiceOpen, setInvoiceOpen] = useState(false);
+const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null);
+const [invoiceLoading, setInvoiceLoading] = useState(false);
+const [invoiceError, setInvoiceError] = useState<string | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [notification, setNotification] = useState<string | null>(null);
 
@@ -143,6 +151,94 @@ useEffect(() => {
     setCartOpen(false);
     setCheckoutOpen(false);
   };
+
+  const handleViewInvoice = async (orderId: number) => {
+  setInvoiceLoading(true);
+  setInvoiceError(null);
+
+  try {
+    const response = await invoicesService.getByOrderId(orderId);
+
+    setSelectedInvoice(response.data);
+    setInvoiceOpen(true);
+    handleCheckoutSuccess();
+  } catch (error) {
+    setInvoiceError(
+      error instanceof Error
+        ? error.message
+        : "تعذر جلب الفاتورة."
+    );
+  } finally {
+    setInvoiceLoading(false);
+  }
+};
+
+
+
+const handlePrintInvoice = async (orderId: number) => {
+  const printWindow = window.open("", "_blank");
+
+  if (!printWindow) {
+    setInvoiceError(
+      "تعذر فتح نافذة الطباعة. يرجى السماح بالنوافذ المنبثقة."
+    );
+    return;
+  }
+
+  try {
+    const response = await invoicesService.getByOrderId(orderId);
+    const pdf = await invoicesService.getPdf(response.data.invoice_id);
+    const pdfUrl = URL.createObjectURL(pdf);
+
+    printWindow.document.open();
+    printWindow.document.write(`
+      <!DOCTYPE html>
+      <html lang="ar" dir="rtl">
+        <head>
+          <meta charset="UTF-8" />
+          <title>طباعة الفاتورة</title>
+          <style>
+            html, body {
+              margin: 0;
+              width: 100%;
+              height: 100%;
+              overflow: hidden;
+            }
+            iframe {
+              width: 100%;
+              height: 100%;
+              border: 0;
+            }
+          </style>
+        </head>
+        <body>
+          <iframe id="invoice-pdf" src="${pdfUrl}"></iframe>
+          <script>
+            const frame = document.getElementById("invoice-pdf");
+            frame.onload = () => {
+              setTimeout(() => {
+                frame.contentWindow.focus();
+                frame.contentWindow.print();
+              }, 500);
+            };
+          </script>
+        </body>
+      </html>
+    `);
+    printWindow.document.close();
+
+    handleCheckoutSuccess();
+  } catch (error) {
+    printWindow.close();
+
+    setInvoiceError(
+      error instanceof Error
+        ? error.message
+        : "تعذرت طباعة الفاتورة."
+    );
+  }
+};
+
 
   const handleCloseSession = async (closingCash: number) => {
     await closeSession(closingCash);
@@ -354,6 +450,8 @@ if (!hasSession) {
   subtotal={subtotal}
   total={total}
   onSuccess={handleCheckoutSuccess}
+  onViewInvoice={handleViewInvoice}
+  onPrintInvoice={handlePrintInvoice}
 />
 
       <PosCloseSessionDialog
@@ -362,6 +460,18 @@ if (!hasSession) {
         loading={sessionSubmitting}
         onSubmit={handleCloseSession}
       />
+
+      <InvoiceDialog
+  open={invoiceOpen}
+  invoice={selectedInvoice}
+  loading={invoiceLoading}
+  error={invoiceError}
+  onClose={() => {
+    setInvoiceOpen(false);
+    setSelectedInvoice(null);
+    setInvoiceError(null);
+  }}
+/>
     </div>
   );
 }

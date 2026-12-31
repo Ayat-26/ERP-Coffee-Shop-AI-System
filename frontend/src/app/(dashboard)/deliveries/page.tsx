@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -57,7 +56,10 @@ const vehicleOptions = [
 ];
 
 const inputClassName =
-  "h-10 min-w-[180px] rounded-lg border border-border bg-surface px-3 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/10";
+  "h-10 w-full min-w-0 sm:w-[180px] sm:flex-none rounded-lg border border-border bg-surface px-3 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/10";
+
+const searchClassName =
+  "h-10 w-full min-w-[220px] flex-1 rounded-lg border border-border bg-surface px-3 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/10";
 
 export default function DeliveriesPage() {
   const {
@@ -264,6 +266,7 @@ export default function DeliveriesPage() {
     }
   };
 
+  // إعادة تعيين فلاتر عمليات التوصيل
   const resetDeliveryFilters = () => {
     updateDeliveryFilters({
       search: "",
@@ -276,6 +279,7 @@ export default function DeliveriesPage() {
     });
   };
 
+  // إعادة تعيين فلاتر مناديب التوصيل
   const resetPersonnelFilters = () => {
     updatePersonnelFilters({
       search: "",
@@ -305,21 +309,21 @@ export default function DeliveriesPage() {
       <PageHeader
         title="إدارة التوصيل"
         actions={
-         <Button
-  type="button"
-  variant="primary"
-  onClick={
-    activeTab === "deliveries"
-      ? handleCreateDelivery
-      : handleCreatePersonnel
-  }
-  className="h-10 px-4"
->
-  <Plus size={18} />
-  {activeTab === "deliveries"
-    ? "إضافة عملية توصيل"
-    : "إضافة مندوب"}
-</Button>
+          <Button
+            type="button"
+            variant="primary"
+            onClick={
+              activeTab === "deliveries"
+                ? handleCreateDelivery
+                : handleCreatePersonnel
+            }
+            className="h-10 px-4"
+          >
+            <Plus size={18} />
+            {activeTab === "deliveries"
+              ? "إضافة عملية توصيل"
+              : "إضافة مندوب"}
+          </Button>
         }
       />
 
@@ -348,15 +352,6 @@ export default function DeliveriesPage() {
           <TableFilters
             title="تصفية عمليات التوصيل"
             description="ابحث وفلتر عمليات التوصيل حسب البيانات المطلوبة"
-            actions={
-              <Button
-                variant="filter"
-                onClick={resetDeliveryFilters}
-              >
-                <RotateCcw size={15} />
-                إعادة ضبط
-              </Button>
-            }
           >
             <input
               type="text"
@@ -368,10 +363,11 @@ export default function DeliveriesPage() {
                   page: 1,
                 })
               }
-              className={inputClassName}
+              className={searchClassName}
             />
 
             <Select
+              wrapperClassName="w-full sm:w-[170px] sm:flex-none"
               options={branchOptions}
               value={deliveryFilters.branch_id}
               onChange={(event) =>
@@ -381,13 +377,16 @@ export default function DeliveriesPage() {
                 })
               }
               placeholder={
-                branchesLoading ? "جاري تحميل الفروع..." : "كل الفروع"
+                branchesLoading
+                  ? "جاري تحميل الفروع..."
+                  : "كل الفروع"
               }
               disabled={branchesLoading}
               selectSize="md"
             />
 
             <Select
+              wrapperClassName="w-full sm:w-[170px] sm:flex-none"
               options={deliveryStatusOptions}
               value={deliveryFilters.status}
               onChange={(event) =>
@@ -425,6 +424,16 @@ export default function DeliveriesPage() {
               }
               className={inputClassName}
             />
+
+            <Button
+              type="button"
+              variant="filter"
+              onClick={resetDeliveryFilters}
+              className="h-10 px-4"
+            >
+              <RotateCcw size={16} />
+              إعادة تعيين الفلاتر
+            </Button>
           </TableFilters>
 
           <DeliveriesTable
@@ -457,15 +466,6 @@ export default function DeliveriesPage() {
           <TableFilters
             title="تصفية مناديب التوصيل"
             description="ابحث عن المناديب وفلتر حسب الحالة ونوع المركبة"
-            actions={
-              <Button
-                variant="filter"
-                onClick={resetPersonnelFilters}
-              >
-                <RotateCcw size={15} />
-                إعادة ضبط
-              </Button>
-            }
           >
             <input
               type="text"
@@ -477,10 +477,11 @@ export default function DeliveriesPage() {
                   page: 1,
                 })
               }
-              className={inputClassName}
+              className={searchClassName}
             />
 
             <Select
+              wrapperClassName="w-full sm:w-[170px] sm:flex-none"
               options={[
                 { label: "نشط", value: "true" },
                 { label: "غير نشط", value: "false" },
@@ -497,6 +498,7 @@ export default function DeliveriesPage() {
             />
 
             <Select
+              wrapperClassName="w-full sm:w-[170px] sm:flex-none"
               options={vehicleOptions}
               value={personnelFilters.vehicle_type}
               onChange={(event) =>
@@ -508,6 +510,16 @@ export default function DeliveriesPage() {
               placeholder="كل أنواع المركبات"
               selectSize="md"
             />
+
+            <Button
+              type="button"
+              variant="filter"
+              onClick={resetPersonnelFilters}
+              className="h-10 px-4"
+            >
+              <RotateCcw size={16} />
+              إعادة تعيين الفلاتر
+            </Button>
           </TableFilters>
 
           <PersonnelTable

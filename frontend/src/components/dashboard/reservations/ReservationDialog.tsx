@@ -175,7 +175,6 @@ export default function ReservationDialog({
         onClose={handleClose}
         onSubmit={handleSubmit}
         title="تفاصيل الحجز"
-        cancelLabel="إغلاق"
         showSubmit={false}
         size="md"
       >

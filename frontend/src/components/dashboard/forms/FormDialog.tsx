@@ -17,6 +17,7 @@ interface FormDialogProps {
   cancelLabel?: string;
   loadingLabel?: string;
   showSubmit?: boolean;
+  footerActions?: ReactNode;
   size?: "sm" | "md" | "lg" | "xl" | "full";
 }
 
@@ -30,6 +31,7 @@ export default function FormDialog({
   disabled = false,
   submitLabel = "حفظ",
   cancelLabel = "إلغاء",
+    footerActions,
   loadingLabel = "جارٍ الحفظ...",
   showSubmit = true,
   size = "md",
@@ -50,7 +52,7 @@ export default function FormDialog({
           {children}
         </fieldset>
 
-        <div className="border-t border-border pt-5">
+               <div className="border-t border-border pt-5">
           <FormActions
             onCancel={onClose}
             submitLabel={submitLabel}
@@ -59,7 +61,9 @@ export default function FormDialog({
             disabled={disabled}
             loadingLabel={loadingLabel}
             showSubmit={showSubmit}
-          />
+          >
+            {footerActions}
+          </FormActions>
         </div>
       </form>
     </Modal>

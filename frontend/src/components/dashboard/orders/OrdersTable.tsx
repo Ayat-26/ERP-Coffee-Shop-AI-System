@@ -198,7 +198,6 @@ export default function OrdersTable({
 
       {/* Pagination */}
       {!loading && orders.length > 0 && (
-        <div className="overflow-hidden rounded-lg border border-border bg-surface">
           <Pagination
             currentPage={pagination.current_page}
             totalPages={pagination.last_page}
@@ -207,7 +206,6 @@ export default function OrdersTable({
             onPageChange={onPageChange}
             disabled={submitting}
           />
-        </div>
       )}
     </div>
   );

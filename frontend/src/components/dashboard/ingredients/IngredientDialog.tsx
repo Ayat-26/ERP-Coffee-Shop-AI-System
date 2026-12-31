@@ -101,7 +101,6 @@ export default function IngredientDialog({
         onClose={handleClose}
         onSubmit={handleSubmit}
         title="تفاصيل المكون"
-        cancelLabel="إغلاق"
         showSubmit={false}
         size="md"
       >

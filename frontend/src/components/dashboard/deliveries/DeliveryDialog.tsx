@@ -171,7 +171,6 @@ export default function DeliveryDialog({
         onClose={handleClose}
         onSubmit={handleSubmit}
         title="تفاصيل عملية التوصيل"
-        cancelLabel="إغلاق"
         showSubmit={false}
         size="md"
       >

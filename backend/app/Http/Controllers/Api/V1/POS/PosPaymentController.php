@@ -8,6 +8,7 @@ use App\Models\Employee;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\PosSession;
+use App\Services\Invoice\InvoiceIssuanceService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -293,6 +294,10 @@ if (
     $order->save();
 }
 
+if ($order->status === 'CONFIRMED') {
+    app(InvoiceIssuanceService::class)->issueForOrder($order);
+}
+
                     return [
                         'duplicate' => true,
                         'payment' => $existingPayment,
@@ -495,6 +500,10 @@ if (
 ) {
     $order->status = 'CONFIRMED';
     $order->save();
+}
+
+if ($order->status === 'CONFIRMED') {
+    app(InvoiceIssuanceService::class)->issueForOrder($order);
 }
 
                 return [

@@ -164,7 +164,6 @@ export default function CafeTablesTable({
       />
 
       {!loading && tables.length > 0 && (
-        <div className="overflow-hidden rounded-lg border border-border bg-surface">
           <Pagination
             currentPage={pagination.current_page}
             totalPages={pagination.last_page}
@@ -173,7 +172,6 @@ export default function CafeTablesTable({
             onPageChange={onPageChange}
             disabled={submitting}
           />
-        </div>
       )}
     </div>
   );

@@ -71,8 +71,8 @@ export default function Pagination({
     "!border-primary !bg-primary !text-white font-semibold shadow-sm hover:!border-primary-dark hover:!bg-primary-dark";
 
   return (
-    <div className="flex flex-col gap-3 bg-surface px-3 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-      {startItem !== undefined && endItem !== undefined && (
+<div className="flex flex-col gap-3 rounded-xl border border-border bg-surface px-3 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+          {startItem !== undefined && endItem !== undefined && (
         <p className="text-center text-xs text-text-secondary sm:text-start">
           عرض{" "}
           <span className="font-semibold text-foreground">
