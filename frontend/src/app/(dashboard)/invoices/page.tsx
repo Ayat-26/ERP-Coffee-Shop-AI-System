@@ -17,7 +17,6 @@ import Pagination from "@/components/dashboard/shared/Pagination";
 
 import InvoiceTable from "@/components/dashboard/invoices/InvoiceTable";
 import InvoiceDialog from "@/components/dashboard/invoices/InvoiceDialog";
-import InvoiceCreateDialog from "@/components/dashboard/invoices/InvoiceCreateDialog";
 import InvoicesStats from "@/components/dashboard/invoices/InvoicesStats";
 
 import Button from "@/components/ui/Button";
@@ -185,12 +184,7 @@ export default function InvoicesPage() {
         onClose={handleCloseDetails}
       />
 
-      <InvoiceCreateDialog
-        open={createOpen}
-        onClose={() => setCreateOpen(false)}
-        submitting={submitting}
-        onSubmit={handleCreateInvoice}
-      />
+   
 
       {error && (
         <div
